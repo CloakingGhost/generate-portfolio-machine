@@ -1,0 +1,11 @@
+# 비밀과 개인 자료는 절대 커밋하지 않는다
+.env
+.env.*
+.streamlit/
+data/demo/
+data/cache/
+data/*.db
+data/v1_code/
+
+.venv/
+__pycache__/

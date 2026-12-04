@@ -1,0 +1,7 @@
+# 직접 의존성 (버전 고정)
+streamlit==1.68.0
+openai==3.63.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+requests==2.34.2
+beautifulsoup4==4.15.0
