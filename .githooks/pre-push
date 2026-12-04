@@ -1,0 +1,23 @@
+#!/bin/sh
+# push 전 검사: main 직접 push, 브랜치 이름, 전체 기록의 비밀값(gitleaks)
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # 원격 브랜치 삭제
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "main에는 push하지 않습니다. 브랜치를 push하고 PR로 합치세요."
+      exit 1 ;;
+    refs/heads/*)
+      name=${remote_ref#refs/heads/}
+      if ! printf '%s' "$name" | grep -Eq '^(feat|fix|docs|refactor|test|chore)/[a-z0-9][a-z0-9-]*$'; then
+        echo "브랜치 이름 규칙에 맞지 않습니다: $name  (예: feat/portfolio-rules)"
+        exit 1
+      fi ;;
+  esac
+done
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks가 없어 push를 멈춥니다. 설치: mac 'brew install gitleaks', Windows 'winget install Gitleaks.Gitleaks'"
+  exit 1
+fi
+gitleaks git --redact --no-banner . || exit 1

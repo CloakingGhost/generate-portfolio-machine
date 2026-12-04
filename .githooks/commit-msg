@@ -1,0 +1,12 @@
+#!/bin/sh
+# 커밋 메시지 규칙: type(scope): 요약   (CONTRIBUTING.md)
+first=$(head -n 1 "$1")
+case "$first" in
+  "Merge "*|"Revert "*) exit 0 ;;
+esac
+if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|refactor|test|chore)(\([a-z0-9-]+\))?: .+'; then
+  echo "커밋 메시지 형식이 아닙니다: $first"
+  echo "예: feat(question): 카드의 상황을 보여 주고 이유를 묻기"
+  echo "type: feat fix docs refactor test chore"
+  exit 1
+fi

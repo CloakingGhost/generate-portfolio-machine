@@ -1,6 +1,7 @@
 # 비밀과 개인 자료는 절대 커밋하지 않는다
 .env
 .env.*
+!.env.example
 .streamlit/
 data/demo/
 data/cache/
