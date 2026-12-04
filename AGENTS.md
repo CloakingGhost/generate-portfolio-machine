@@ -29,7 +29,7 @@ Windows (PowerShell, 저장소 루트에서):
 py -3.13 --version
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path .env) -and -not (Test-Path ..\.env)) { Copy-Item .env.example .env }
 git config core.hooksPath .githooks
 ```
 

@@ -18,7 +18,7 @@
 git clone https://github.com/CloakingGhost/generate-portfolio-machine.git
 cd generate-portfolio-machine
 sh setup_mac.sh                                   # 가상환경, 라이브러리, .env, 점검, git hooks
-open -e .env                                      # OPENAI_API_KEY= 뒤에 키를 넣고 저장
+open -e .env                                      # OPENAI_API_KEY= 뒤에 키를 넣고 저장 (상위 폴더 .env를 쓰면 생략)
 .venv/bin/python -m streamlit run app.py
 ```
 
@@ -29,8 +29,8 @@ git clone https://github.com/CloakingGhost/generate-portfolio-machine.git
 cd generate-portfolio-machine
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-notepad .env                                      # OPENAI_API_KEY= 뒤에 키를 넣고 저장
+if (-not (Test-Path .env) -and -not (Test-Path ..\.env)) { Copy-Item .env.example .env }
+notepad .env                                      # OPENAI_API_KEY= 뒤에 키를 넣고 저장 (상위 폴더 .env를 쓰면 생략)
 git config core.hooksPath .githooks
 .venv\Scripts\python -m streamlit run app.py
 ```

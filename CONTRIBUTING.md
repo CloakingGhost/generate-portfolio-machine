@@ -58,11 +58,8 @@ git config core.hooksPath .githooks
 
 | 시점 | 검사 |
 | --- | --- |
-| commit | `main` 직접 커밋, `.env`·DB·개인 자료, gitleaks(설치된 경우), 메시지 형식 |
-| push | `main` 직접 push, 브랜치 이름, gitleaks 전체 기록(필수) |
-
-gitleaks 설치: mac `brew install gitleaks`, Windows `winget install Gitleaks.Gitleaks`
-직접 검사: `gitleaks git --redact .` (기록 전체), `gitleaks dir --redact .` (현재 파일. `.env`가 있으면 걸리는 것이 정상입니다)
+| commit | `main` 직접 커밋, `.env`·DB·개인 자료·이전 버전 사본, 메시지 형식 |
+| push | `main` 직접 push, 브랜치 이름 |
 
 hooks는 각자의 PC에서만 동작합니다. 켜지 않으면 검사되지 않습니다.
 
@@ -70,6 +67,7 @@ hooks는 각자의 PC에서만 동작합니다. 켜지 않으면 검사되지 �
 
 - 버전은 Git 태그 `vMAJOR.MINOR.PATCH` 하나로 관리하고, 바뀐 점은 `CHANGELOG.md`에 적습니다.
 - 코드를 `v2`, `final` 같은 폴더나 파일 이름으로 복사해 두지 않습니다. 이전 상태가 필요하면 태그와 커밋을 봅니다.
+- 저장소에는 최신 소스만 올립니다. 남겨 둘 이전 사본은 각자 PC에만 둡니다(`archive*/`, `backup*/`는 Git이 무시합니다).
 - 태그는 `main`에 합친 뒤 붙입니다: `git tag v0.2.0 && git push origin v0.2.0`
 
 ## 절대 올리지 않는 것

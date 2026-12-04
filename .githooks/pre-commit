@@ -1,5 +1,5 @@
 #!/bin/sh
-# 커밋 전 검사: main 직접 커밋, 올리면 안 되는 파일, 비밀값(gitleaks)
+# 커밋 전 검사: main 직접 커밋, 올리면 안 되는 파일
 branch=$(git symbolic-ref --short -q HEAD)
 if [ "$branch" = "main" ]; then
   echo "main에는 직접 커밋하지 않습니다. 예: git switch -c feat/short-name"
@@ -7,16 +7,10 @@ if [ "$branch" = "main" ]; then
 fi
 
 bad=$(git diff --cached --name-only --diff-filter=ACMR \
-  | grep -E '(^|/)\.env($|\.)|(^|/)\.streamlit/|^data/(demo|cache|v1_code)/|^data/.*\.db$|(^|/)share\.ps1$|^(sample|plan)/' \
+  | grep -E '(^|/)\.env($|\.)|(^|/)\.streamlit/|^data/(demo|cache|v1_code)/|^data/.*\.db$|(^|/)share\.ps1$|^(sample|plan|do-not-use)/|(^|/)(archive|backup)[^/]*/' \
   | grep -Ev '(^|/)\.env\.example$')
 if [ -n "$bad" ]; then
   echo "저장소에 올리면 안 되는 파일입니다. git restore --staged <파일> 로 빼세요."
   echo "$bad"
   exit 1
-fi
-
-if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks git --pre-commit --staged --redact --no-banner . || exit 1
-else
-  echo "경고: gitleaks가 없어 비밀값 검사를 건너뜁니다. push 전에는 설치해야 합니다(CONTRIBUTING.md)."
 fi

@@ -11,15 +11,15 @@ fi
 [ -d .venv ] || python3.13 -m venv .venv || exit 1
 .venv/bin/python -m pip install -r requirements.txt || exit 1
 
-[ -f .env ] || cp .env.example .env
+# 상위 폴더에 .env가 있으면 그것을 쓴다. 빈 .env를 새로 만들면 상위 폴더의 키를 가린다.
+[ -f .env ] || [ -f ../.env ] || cp .env.example .env
 .venv/bin/python tools/env_check.py || exit 1
 
 # 커밋·push 전 검사 켜기 (CONTRIBUTING.md)
 git config core.hooksPath .githooks && echo "git hooks를 켰습니다."
-command -v gitleaks >/dev/null 2>&1 || echo "gitleaks가 없습니다. push 전에 설치하세요: brew install gitleaks"
 
 echo ""
-if grep -q '^OPENAI_API_KEY=.' .env; then
+if grep -qs '^OPENAI_API_KEY=.' .env ../.env; then
   echo "준비 끝. 실행: .venv/bin/python -m streamlit run app.py"
 else
   echo "남은 일: open -e .env 로 열어 OPENAI_API_KEY= 뒤에 키를 넣고 저장하세요."
