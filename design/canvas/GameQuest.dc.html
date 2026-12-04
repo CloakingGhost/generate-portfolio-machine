@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>퀘스트 목록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFC04A}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #242B2A; color: #F4F1E8; font-family: 'Noto Sans KR', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1 1 auto; overflow-y: auto; padding: 52px 12px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px">
+      <h1 style="margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 26px">퀘스트</h1>
+      <span style="font-size: 12px; color: #C9C2B0">경험 하나 = 퀘스트 하나</span>
+    </div>
+
+    <sc-for list="{{ quests }}" as="q" hint-placeholder-count="3">
+      <article style="background: #EBDDBB; color: #3A2A1C; border: 3px solid #151D1B; box-shadow: 0 0 0 3px {{ q.ring }}; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; color: #6B4A32">{{ q.category }}</span>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4">{{ q.title }}</h2>
+          </div>
+          <span style="flex: none; font-size: 12px; font-weight: 700; padding: 2px 8px; border: 2px solid #151D1B; background: {{ q.badgeBg }}; color: {{ q.badgeFg }}">{{ q.status }}</span>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{ q.steps }}" as="s" hint-placeholder-count="4">
+            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+              <dc-import name="GameNpc" kind="{{ s.kind }}" size="{{ 24 }}" hint-size="24px,24px"></dc-import>
+              <span style="flex: 1 1 auto; color: {{ s.fg }}">{{ s.text }}</span>
+              <span style="font-family: DotGothic16, monospace; font-size: 13px; color: {{ s.markFg }}">{{ s.mark }}</span>
+            </li>
+          </sc-for>
+        </ul>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 2px dashed #B9A57E; padding-top: 10px">
+          <span style="font-size: 12px; color: #6B4A32">보상: 불씨 +60 · 트리 오너먼트 1개</span>
+          <a href="{{ q.href }}" style="height: 40px; padding: 0 12px; box-sizing: border-box; background: {{ q.ctaBg }}; color: #FFFFFF; border: 2px solid #151D1B; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center">{{ q.cta }}</a>
+        </div>
+      </article>
+    </sc-for>
+  </div>
+
+  <nav aria-label="게임 메뉴" style="flex: none; height: 80px; box-sizing: border-box; padding: 8px 12px 20px; background: #151D1B; border-top: 3px solid #3C4A45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <a href="GameVillage.dc.html" style="display: flex; align-items: center; justify-content: center; font-size: 14px; color: #F4F1E8; text-decoration: none; border: 2px solid #3C4A45">마을</a>
+    <a href="GameQuest.dc.html" style="display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #FFC04A; text-decoration: none; border: 2px solid #FFC04A">퀘스트 3</a>
+    <a href="GameForge.dc.html" style="display: flex; align-items: center; justify-content: center; font-size: 14px; color: #F4F1E8; text-decoration: none; border: 2px solid #3C4A45">경험 도감</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = (kind, text) => ({ kind, text, mark: 'OK', markFg: '#2F6B4F', fg: '#6B4A32' });
+    const todo = (kind, text) => ({ kind, text, mark: '!', markFg: '#C8323C', fg: '#3A2A1C' });
+    return {
+      quests: [
+        { category: '기술 경험', title: '구청별 API 형식 차이 해결', status: '진행 중', badgeBg: '#FFC04A', badgeFg: '#151D1B', ring: '#FFC04A', cta: '이어서 하기', ctaBg: '#C8323C', href: 'GameTalk.dc.html',
+          steps: [done('planner', '모모: 처음 맡았을 때 상황'), todo('senior', '도리: 직접 구현한 부분'), todo('numbers', '셈: 끝나고 달라진 점'), todo('hr', '하나: 그렇게 고른 이유')] },
+        { category: '협업·갈등', title: '크롤링 vs API 결정 과정', status: '새 퀘스트', badgeBg: '#F7EFD9', badgeFg: '#3A2A1C', ring: '#3C4A45', cta: '시작', ctaBg: '#3A2A1C', href: 'GameTalk.dc.html',
+          steps: [todo('planner', '모모: 의견이 갈린 순간'), todo('hr', '하나: 최종 결정의 이유')] },
+        { category: '막힘·실패·성장', title: '배포 실패와 환경변수', status: '단조 완료', badgeBg: '#2F6B4F', badgeFg: '#FFFFFF', ring: '#3C4A45', cta: '카드 보기', ctaBg: '#2F6B4F', href: 'GameForge.dc.html',
+          steps: [done('senior', '도리: 막혔을 때 해 본 것'), done('hr', '하나: 지금이라면 달리할 점')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>신이비 · 오프닝</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<main id="frame">
+  <canvas id="stage" aria-label="오프닝 장면"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <ol id="dots" aria-label="진행 단계"><li></li><li></li><li></li><li></li></ol>
+    <button id="skip" type="button">건너뛰기</button>
+  </header>
+
+  <p id="hint" aria-live="polite"></p>
+
+  <section id="paste" aria-label="경험 가방 채우기" hidden>
+    <div class="steps">
+      <button id="copy" type="button" class="step">
+        <span class="step-no">1</span>
+        <span class="step-text" id="copy-text">주문서 복사</span>
+      </button>
+      <div class="step">
+        <span class="step-no">2</span>
+        <span class="step-text">AI 대화창에서 실행</span>
+      </div>
+    </div>
+    <label for="loot">3 · AI가 정리해 준 결과 붙여넣기</label>
+    <textarea id="loot" rows="2">1. 서울 공공수영장 자유수영 안내 서비스
+- 구청마다 API 형식이 달라 파서를 따로 작성함
+- 배포 중 환경변수 누락으로 실패, 로그 보고 수정</textarea>
+  </section>
+
+  <section id="inventory" aria-label="인벤토리" hidden>
+    <span>가져온 것 <b>3</b></span>
+    <span class="sep"></span>
+    <span>감정한 것 <b>0</b></span>
+  </section>
+
+  <section id="dialog" aria-live="polite">
+    <span id="speaker">???</span>
+    <p id="line"></p>
+    <div id="actions">
+      <button id="next" type="button" hidden>다음</button>
+    </div>
+    <span id="more" aria-hidden="true">▼</span>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이비 픽셀 스프라이트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="{{ label }}" style="width: {{ w }}px; height: {{ h }}px; display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); grid-template-rows: repeat({{ rows }}, minmax(0, 1fr))">
+  <sc-for list="{{ cells }}" as="c" hint-placeholder-count="672">
+    <span style="background: {{ c }}"></span>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["idle","fire","egg","hatch"],"default":"idle"},"size":{"editor":"int","min":28,"max":560,"default":168},"$preview":{"width":168,"height":144}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pal = {
+      '.': 'transparent', K: '#151D1B', B: '#2E2523', S: '#E0662A', O: '#F0892B', C: '#F5A65B',
+      E: '#FFF3D6', P: '#151D1B', F: '#FFC04A', R: '#F0532B', V: '#3C4A45', G: '#EBDDBB',
+      D: 'rgba(0,0,0,0.35)', W: '#EBDDBB', w: '#C9B48C', L: '#FFE08A'
+    };
+    const idle = [
+      '............................',
+      '..F.........................',
+      '.FRF........................',
+      '.FRF..........KKKKKK........',
+      '..F..........KBBBBBBK.......',
+      '..K.........KBBSBBBBBK......',
+      '..KK.......KBBBBBBEEEBK.....',
+      '..KBK......KBBBBBBEPPBK.....',
+      '..KBK......KBSBBBBEPPBBK....',
+      '..KSK......KBBBBBBBBBBBK....',
+      '..KBK......KBBBBBOOOOOOK....',
+      '..KBBK......KBBBCOOOOOK.....',
+      '...KBSK......KKBBBBBKK......',
+      '....KBBK....KBVVVVVVBK......',
+      '.....KBBK..KBVVVVGGVBBK.....',
+      '......KBBKKBBVVVVGGVBKOK....',
+      '.......KBBBBBVVVVVVVBKK.....',
+      '........KBSBBVVVVVVVBK......',
+      '........KBBBBOOOOOBBBK......',
+      '........KBBBOOOOOOBSBK......',
+      '.........KBBBBBBBBBBK.......',
+      '........KSSK......KSSK......',
+      '........KKKK......KKKK......',
+      '......DDDDDDDDDDDDDDDD......'
+    ];
+    const fire = idle.map((r) => r.split(''));
+    const breath = [[9, 24, 'F'], [9, 25, 'R'], [10, 24, 'R'], [10, 25, 'F'], [10, 26, 'F'], [10, 27, 'R'], [11, 25, 'F'], [11, 26, 'L'], [11, 27, 'F'], [8, 26, 'F'], [9, 27, 'F'], [12, 26, 'R']];
+    breath.forEach(([y, x, c]) => { fire[y][x] = c; });
+    fire[10][17] = 'K'; fire[10][18] = 'R'; fire[10][19] = 'R'; fire[10][20] = 'R'; fire[10][21] = 'R';
+    const egg = [
+      '............................',
+      '............................',
+      '...........KKKKKK...........',
+      '.........KKWWWWWWKK.........',
+      '........KWWWWWWWWWWK........',
+      '.......KWWwWWWWWWWWWK.......',
+      '......KWWWWWWWWWwWWWWK......',
+      '......KWWWWWWWWWWWWWWK......',
+      '.....KWWWWWKWWWWWWWWWWK.....',
+      '.....KWWWWWKLKWWWWWWWWK.....',
+      '.....KWwWWWWKLKKWWWWWWK.....',
+      '.....KWWWWWWWKLLKWWwWWK.....',
+      '.....KWWWWWWWWKKLKWWWWK.....',
+      '.....KWWWWWWWWWWKLKWWWK.....',
+      '.....KWWWwWWWWWWWKWWWWK.....',
+      '......KWWWWWWWWWWWWWWK......',
+      '......KWWWWWWWWWWwWWWK......',
+      '.......KWWWWWWWWWWWWK.......',
+      '........KWWWWWWWWWWK........',
+      '.........KKWWWWWWKK.........',
+      '...........KKKKKK...........',
+      '............................',
+      '.......DDDDDDDDDDDDDD.......',
+      '............................'
+    ];
+    const hatch = idle.map((r) => r.split(''));
+    const shell = [
+      '......K.K..K.K....K.K..K....',
+      '.....KWKWKKWKWK..KWKWKKWK...',
+      '.....KWWWWWWWWK..KWWWWWWK...'
+    ];
+    shell.forEach((r, i) => r.split('').forEach((c, x) => { if (c !== '.') hatch[20 + i][x] = c; }));
+    const poses = { idle: idle.map((r) => r.split('')), fire, egg: egg.map((r) => r.split('')), hatch };
+    const labels = { idle: '이비', fire: '불을 뿜는 이비', egg: '금이 간 알', hatch: '알에서 나온 이비' };
+    const pose = poses[this.props.pose] ? this.props.pose : 'idle';
+    const grid = poses[pose].map((r) => r.concat(Array(28).fill('.')).slice(0, 28));
+    const w = Number(this.props.size ?? 168);
+    return {
+      w, h: Math.round(w * 24 / 28), cols: 28, rows: 24,
+      label: labels[pose],
+      cells: grid.flat().map((c) => pal[c] || 'transparent')
+    };
+  }
+}
+</script>
+</body>
+</html>

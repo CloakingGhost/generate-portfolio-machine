@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>NPC 스프라이트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="{{ label }}" style="width: {{ px }}px; height: {{ px }}px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr))">
+  <sc-for list="{{ cells }}" as="c" hint-placeholder-count="100">
+    <span style="background: {{ c }}"></span>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["planner","senior","numbers","hr"],"default":"planner"},"size":{"editor":"int","min":20,"max":200,"default":60},"$preview":{"width":60,"height":60}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kinds = {
+      planner: { H: '#F0B23B', B: '#7FC6A4', D: '#4E8F73', label: '기획자 모모' },
+      senior: { H: '#3C5A9A', B: '#9DB4E8', D: '#6880BD', label: '선배 개발자 도리' },
+      numbers: { H: '#8C5BB8', B: '#E5B3D8', D: '#B67EA8', label: '수치 담당 셈' },
+      hr: { H: '#C8323C', B: '#F2D2A9', D: '#C9A27A', label: '인사·대표 하나' }
+    };
+    const k = kinds[this.props.kind] || kinds.planner;
+    const pal = { '.': 'transparent', H: k.H, B: k.B, D: k.D, W: '#FFFFFF', K: '#151D1B', M: '#7A3A2E' };
+    const rows = [
+      '...HHHH...',
+      '..HHHHHH..',
+      '.HHHHHHHH.',
+      '.BBBBBBBB.',
+      'BBWKBBWKBB',
+      'BBWKBBWKBB',
+      'BBBBMMBBBB',
+      'BBBBBBBBBB',
+      '.BBBBBBBB.',
+      '.DD....DD.'
+    ];
+    return {
+      px: Number(this.props.size ?? 60),
+      label: k.label,
+      cells: rows.join('').split('').map((ch) => pal[ch])
+    };
+  }
+}
+</script>
+</body>
+</html>

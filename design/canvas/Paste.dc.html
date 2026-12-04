@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>붙여넣기와 분류 확인</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1F5C45}a:hover{color:#163F30}
+button,input,textarea,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF8F3; color: #1E2622; font-family: 'Noto Sans KR', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: none; padding: 52px 12px 4px; display: flex; align-items: center; gap: 4px">
+    <a href="Main.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #1E2622">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <span style="font-size: 16px; font-weight: 700">{{ headerTitle }}</span>
+  </header>
+
+  <sc-if value="{{ showInput }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1 1 auto; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: flex-end; gap: 10px">
+        <dc-import name="Iby" stage="{{ 0 }}" size="{{ 64 }}" hint-size="64px,69px"></dc-import>
+        <div style="flex: 1 1 auto; background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 18px 18px 18px 6px; padding: 12px 14px; font-size: 14px; line-height: 1.55">AI가 정리해 준 결과를 통째로 넣어 주세요. 메모체여도 제가 나눠 볼게요!</div>
+      </div>
+      <label for="raw" style="font-size: 13px; font-weight: 700; color: #5A625E">AI 결과</label>
+      <textarea id="raw" style="height: 340px; box-sizing: border-box; resize: none; border: 1.5px solid #1F5C45; border-radius: 18px; padding: 14px; font-size: 14px; line-height: 1.6; color: #1E2622; background: #FFFFFF">1. 프로젝트: 서울 공공수영장 자유수영 시간 안내 서비스
+- 구청마다 API 응답 형식이 달라 파서를 따로 작성함
+- 팀에서 크롤링 vs API 논의, API로 결정함 (inferred)
+- 배포 중 환경변수 누락으로 실패, 로그 보고 수정
+2. 협업: 4인 팀, 프론트 담당 …</textarea>
+      <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #5A625E">(inferred)는 AI의 추정이에요. 카드에 (추정)으로 남고, 확인 전엔 사실로 쓰지 않아요.</p>
+    </div>
+    <div style="flex: none; padding: 10px 20px 26px">
+      <button onClick="{{ classify }}" style="width: 100%; height: 54px; border: 0; border-radius: 16px; background: #C8323C; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer">경험 단위로 나누기</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showResult }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 auto; overflow-y: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: flex-end; gap: 10px">
+        <dc-import name="Iby" stage="{{ 1 }}" size="{{ 64 }}" hint-size="64px,69px"></dc-import>
+        <div style="flex: 1 1 auto; background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 18px 18px 18px 6px; padding: 12px 14px; font-size: 14px; line-height: 1.55">선물 상자 3개를 찾았어요. 이름표가 틀렸으면 고쳐 주세요.</div>
+      </div>
+      <sc-for list="{{ items }}" as="item" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5A625E">경험 제목
+            <input value="{{ item.title }}" style="height: 44px; box-sizing: border-box; border: 1px solid #E0D8CB; border-radius: 12px; padding: 0 12px; font-size: 15px; font-weight: 500; color: #1E2622; background: #FFFFFF">
+          </label>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5A625E">카테고리
+              <select style="height: 36px; border: 0; border-radius: 18px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #1F5C45; background: #E3EEE8">
+                <option>{{ item.category }}</option>
+                <option>기술 경험</option>
+                <option>협업·갈등</option>
+                <option>막힘·실패·성장</option>
+                <option>직무 외 일상 경험</option>
+                <option>미분류</option>
+              </select>
+            </label>
+            <span style="font-size: 12px; color: #5A625E">재료 {{ item.lines }}줄</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex: none; padding: 10px 20px 26px">
+      <a href="Board.dc.html" style="width: 100%; height: 54px; border-radius: 16px; background: #C8323C; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">카드 3장 만들기</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showResult":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: null }; }
+  renderVals() {
+    const done = this.state.done ?? this.props.showResult ?? false;
+    return {
+      showInput: !done,
+      showResult: done,
+      headerTitle: done ? '분류 결과 확인' : '결과 붙여넣기',
+      classify: () => this.setState({ done: true }),
+      items: [
+        { title: '구청별 API 형식 차이 해결', category: '기술 경험', lines: 4 },
+        { title: '크롤링 vs API 결정 과정', category: '협업·갈등', lines: 2 },
+        { title: '배포 실패와 환경변수', category: '막힘·실패·성장', lines: 3 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오프닝</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFC04A}a:hover{color:#FFFFFF}
+button,textarea{font-family:inherit}
+img{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #242B2A; color: #F4F1E8; font-family: 'Noto Sans KR', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: none; padding: 52px 16px 0; display: flex; align-items: center; justify-content: space-between">
+    <div aria-label="장면 {{ sceneNum }} / 4" style="display: flex; gap: 6px">
+      <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+        <span style="width: 10px; height: 10px; background: {{ d }}"></span>
+      </sc-for>
+    </div>
+    <sc-if value="{{ canSkip }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ skip }}" style="height: 36px; padding: 0 10px; background: transparent; color: #9AA39F; border: 2px solid #2A3331; font-size: 13px; cursor: pointer">건너뛰기</button>
+    </sc-if>
+  </header>
+
+  <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 24px">
+      <p style="margin: 0; font-size: 17px; line-height: 1.7; text-align: center; color: #E8DCC0">신입이 처음이지,<br>해본 일이 없는 건 아니잖아.</p>
+      <button onClick="{{ next }}" aria-label="알 깨기" style="position: relative; width: 280px; height: 260px; border: 0; padding: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+        <span style="position: absolute; width: 220px; height: 220px; border-radius: 50%; background: #F0892B; opacity: 0.14"></span>
+        <svg width="170" height="210" viewBox="0 0 170 210" aria-hidden="true" style="position: relative">
+          <ellipse cx="85" cy="112" rx="72" ry="92" fill="#3A2A26"></ellipse>
+          <ellipse cx="85" cy="112" rx="72" ry="92" fill="none" stroke="#151D1B" stroke-width="6"></ellipse>
+          <circle cx="58" cy="80" r="9" fill="#C8562A"></circle><circle cx="112" cy="132" r="12" fill="#C8562A"></circle><circle cx="70" cy="160" r="7" fill="#C8562A"></circle><circle cx="118" cy="70" r="6" fill="#C8562A"></circle>
+          <path d="M60 104 L78 92 L72 116 L96 104 L90 128 L110 118" fill="none" stroke="#151D1B" stroke-width="7" stroke-linejoin="miter"></path>
+          <path d="M60 104 L78 92 L72 116 L96 104 L90 128 L110 118" fill="none" stroke="#FFC04A" stroke-width="3" stroke-linejoin="miter"></path>
+        </svg>
+      </button>
+      <span style="font-family: DotGothic16, monospace; font-size: 14px; color: #FFC04A">TAP</span>
+      <span style="margin-top: -20px; font-size: 13px; color: #9AA39F">알을 톡 눌러 보세요</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 0 24px">
+      
+      <img src="../assets/iby_sprite.png" alt="알에서 나온 이비" style="width: 248px; height: 300px">
+      <svg width="220" height="26" viewBox="0 0 220 26" aria-hidden="true" style="margin-top: -30px"><path d="M10 26 L18 6 L30 18 L40 2 L52 16 L60 26 Z" fill="#3A2A26" stroke="#151D1B" stroke-width="3"></path><path d="M150 26 L160 8 L170 20 L182 4 L196 18 L206 26 Z" fill="#3A2A26" stroke="#151D1B" stroke-width="3"></path></svg>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 16px 20px">
+      <div style="display: flex; align-items: flex-end; justify-content: center; gap: 4px">
+        <img src="../assets/iby_sprite.png" alt="이비" style="width: 160px; height: 194px">
+        <svg width="96" height="96" viewBox="0 0 24 24" shape-rendering="crispEdges" role="img" aria-label="경험 가방">
+          <rect x="9" y="2" width="6" height="2" fill="#151D1B"></rect><rect x="8" y="4" width="8" height="2" fill="#8A5A36"></rect><rect x="10" y="6" width="4" height="2" fill="#EBDDBB"></rect>
+          <rect x="5" y="8" width="14" height="2" fill="#8A5A36"></rect><rect x="3" y="10" width="18" height="10" fill="#A86E42"></rect><rect x="4" y="20" width="16" height="2" fill="#8A5A36"></rect>
+          <rect x="6" y="12" width="2" height="6" fill="#C48A55"></rect><rect x="11" y="13" width="2" height="2" fill="#FFC04A"></rect>
+        </svg>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button onClick="{{ copy }}" style="min-height: 64px; padding: 8px; background: #1B2220; color: #F4F1E8; border: 2px solid {{ copyRing }}; font-size: 13px; line-height: 1.4; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left">
+          <span style="font-family: DotGothic16, monospace; font-size: 12px; color: #FFC04A">STEP 1</span>{{ copyLabel }}
+        </button>
+        <div style="min-height: 64px; padding: 8px; box-sizing: border-box; background: #1B2220; border: 2px solid #2A3331; font-size: 13px; line-height: 1.4; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: DotGothic16, monospace; font-size: 12px; color: #FFC04A">STEP 2</span>프로젝트 했던 AI 대화창에서 실행
+        </div>
+      </div>
+      <label for="loot" style="font-size: 13px; font-weight: 700; color: #E8DCC0">STEP 3 · AI가 정리해 준 결과 붙여넣기</label>
+      <textarea id="loot" style="height: 76px; box-sizing: border-box; resize: none; padding: 10px; background: #1B2220; color: #F4F1E8; border: 2px solid #F0892B; font-size: 13px; line-height: 1.5">1. 서울 공공수영장 자유수영 안내 서비스
+- 구청마다 API 형식이 달라 파서를 따로 작성함 …</textarea>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 20px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h1 style="margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 24px">인벤토리</h1>
+        <span style="font-size: 13px; color: #E8DCC0">가져온 것 3 · 감정한 것 0</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: #1B2220; border: 3px solid #2A3331; padding: 8px">
+        <sc-for list="{{ slots }}" as="s" hint-placeholder-count="9">
+          <div style="aspect-ratio: 1; background: {{ s.bg }}; border: 2px solid {{ s.ring }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+            <span style="font-family: DotGothic16, monospace; font-size: 30px; color: {{ s.fg }}">{{ s.mark }}</span>
+            <span style="font-size: 11px; color: #E8DCC0">{{ s.tag }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #9AA39F">미확인 아이템은 네 대화 기록에서 나온 경험이에요. 마을 사람들과 이야기하면 이름이 붙어요.</p>
+    </div>
+  </sc-if>
+
+  <section style="flex: none; margin: 0 12px 28px; background: #EBDDBB; color: #3A2A1C; border: 3px solid #151D1B; box-shadow: 0 0 0 3px #EBDDBB, 0 0 0 6px #151D1B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <span style="align-self: flex-start; margin-top: -30px; font-size: 13px; font-weight: 700; color: #FFFFFF; background: #C8562A; border: 3px solid #151D1B; padding: 2px 10px">{{ speaker }}</span>
+    <p style="margin: 0; font-size: 17px; line-height: 1.6; font-weight: 500; white-space: pre-line">{{ line }}</p>
+    <sc-if value="{{ showNext }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ next }}" style="align-self: flex-end; height: 44px; padding: 0 16px; background: #C8323C; color: #FFFFFF; border: 3px solid #151D1B; font-size: 15px; font-weight: 700; cursor: pointer">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <a href="GameVillage.dc.html" style="align-self: flex-end; height: 44px; padding: 0 16px; box-sizing: border-box; background: #C8323C; color: #FFFFFF; border: 3px solid #151D1B; font-size: 15px; font-weight: 700; text-decoration: none; display: flex; align-items: center">마을로 가기 ▶</a>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":[0,1,2,3],"default":0},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { scene: null, copied: false }; }
+  renderVals() {
+    const sc = this.state.scene ?? Number(this.props.scene ?? 0);
+    const go = (n) => this.setState({ scene: n });
+    const lines = [
+      ['???', '…톡.'],
+      ['이비', '알을 깬 건 너야.\n빈손으로 나온 건 아니고.'],
+      ['이비', '네가 해낸 일부터 하나 꺼내 보자.\n가방은 네 AI 대화 기록이야.'],
+      ['이비', '이게 다 네가 들고 온 거야.\n하나씩 감정하러 가자.']
+    ];
+    const item = (tag) => ({ mark: '?', tag, bg: '#3A2A1C', ring: '#FFC04A', fg: '#FFC04A' });
+    const empty = { mark: '', tag: '', bg: '#151D1B', ring: '#2A3331', fg: '#151D1B' };
+    return {
+      sceneNum: sc + 1,
+      dots: [0, 1, 2, 3].map((i) => (i <= sc ? '#FFC04A' : '#2A3331')),
+      s0: sc === 0, s1: sc === 1, s2: sc === 2, s3: sc === 3,
+      canSkip: sc < 2,
+      skip: () => go(2),
+      next: () => go(Math.min(sc + 1, 3)),
+      showNext: sc === 1 || sc === 2,
+      nextLabel: sc === 2 ? '가방 열기 ▶' : '다음 ▶',
+      speaker: lines[sc][0],
+      line: lines[sc][1],
+      copy: () => this.setState({ copied: true }),
+      copyLabel: this.state.copied ? '주문서 복사됨' : '주문서(프롬프트) 복사',
+      copyRing: this.state.copied ? '#7FC6A4' : '#2A3331',
+      slots: [item('미확인'), item('미확인'), item('미확인'), empty, empty, empty, empty, empty, empty]
+    };
+  }
+}
+</script>
+</body>
+</html>

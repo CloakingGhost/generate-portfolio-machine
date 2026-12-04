@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이비 캐릭터</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{ w }}px; height: {{ h }}px; display: flex; align-items: center; justify-content: center">
+<svg width="{{ w }}" height="{{ h }}" viewBox="0 0 120 130" role="img" aria-label="신입 루돌프 이비">
+  <g display="{{ d0 }}">
+    <rect x="42" y="18" width="8" height="12" rx="4" fill="#9A6A45"></rect>
+    <rect x="70" y="18" width="8" height="12" rx="4" fill="#9A6A45"></rect>
+  </g>
+  <g display="{{ d1 }}" stroke-linecap="round">
+    <path d="M46 30 C45 22 44 16 42 10" stroke="#4E8A5A" stroke-width="3.5" fill="none"></path>
+    <path d="M42 12 C34 10 31 4 33 1 C39 1 43 6 42 12 Z" fill="#6DB07A"></path>
+    <path d="M74 30 C75 22 76 16 78 10" stroke="#4E8A5A" stroke-width="3.5" fill="none"></path>
+    <path d="M78 12 C86 10 89 4 87 1 C81 1 77 6 78 12 Z" fill="#6DB07A"></path>
+  </g>
+  <g display="{{ d2 }}" stroke="#9A6A45" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M46 31 L40 12 L30 4"></path><path d="M41 16 L30 16"></path><path d="M40 12 L44 2"></path>
+    <path d="M74 31 L80 12 L90 4"></path><path d="M79 16 L90 16"></path><path d="M80 12 L76 2"></path>
+  </g>
+  <circle display="{{ d2 }}" cx="30" cy="16" r="3.6" fill="#D9A441"></circle>
+  <circle display="{{ d2 }}" cx="90" cy="16" r="3.6" fill="#C8323C"></circle>
+  <ellipse cx="60" cy="108" rx="25" ry="20" fill="#C8956A"></ellipse>
+  <ellipse cx="60" cy="112" rx="14" ry="12" fill="#F3E1CA"></ellipse>
+  <ellipse cx="29" cy="47" rx="11" ry="6" transform="rotate(-25 29 47)" fill="#B98258"></ellipse>
+  <ellipse cx="91" cy="47" rx="11" ry="6" transform="rotate(25 91 47)" fill="#B98258"></ellipse>
+  <ellipse cx="30" cy="47" rx="6" ry="2.6" transform="rotate(-25 30 47)" fill="#F2B8B0"></ellipse>
+  <ellipse cx="90" cy="47" rx="6" ry="2.6" transform="rotate(25 90 47)" fill="#F2B8B0"></ellipse>
+  <circle cx="60" cy="58" r="30" fill="#C8956A"></circle>
+  <ellipse cx="60" cy="72" rx="17" ry="12" fill="#F3E1CA"></ellipse>
+  <circle cx="49" cy="55" r="4" fill="#231F1C"></circle>
+  <circle cx="71" cy="55" r="4" fill="#231F1C"></circle>
+  <circle cx="50.4" cy="53.6" r="1.4" fill="#FFFFFF"></circle>
+  <circle cx="72.4" cy="53.6" r="1.4" fill="#FFFFFF"></circle>
+  <ellipse cx="40" cy="66" rx="5.5" ry="3.2" fill="#F29C98" opacity="0.75"></ellipse>
+  <ellipse cx="80" cy="66" rx="5.5" ry="3.2" fill="#F29C98" opacity="0.75"></ellipse>
+  <circle cx="60" cy="66" r="6" fill="#D8343B"></circle>
+  <circle cx="58" cy="64" r="1.8" fill="#FFFFFF" opacity="0.85"></circle>
+  <path d="M55 76 Q60 80 65 76" stroke="#7A4E33" stroke-width="2" fill="none" stroke-linecap="round"></path>
+  <path d="M34 86 Q60 98 86 86 L86 94 Q60 106 34 94 Z" fill="#C8323C"></path>
+  <path d="M46 92 L44 99 M58 95 L57 102 M70 94 L71 101" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path>
+  <path d="M74 95 L80 118 L90 116 L82 93 Z" fill="#B02A34"></path>
+  <path d="M78 104 L86 102 M80 111 L88 109" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":[0,1,2],"default":1},"size":{"editor":"int","min":32,"max":400,"default":120},"$preview":{"width":120,"height":130}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stage = Number(this.props.stage ?? 1);
+    const w = Number(this.props.size ?? 120);
+    return {
+      w, h: Math.round(w * 130 / 120),
+      d0: stage === 0 ? 'inline' : 'none',
+      d1: stage === 1 ? 'inline' : 'none',
+      d2: stage === 2 ? 'inline' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

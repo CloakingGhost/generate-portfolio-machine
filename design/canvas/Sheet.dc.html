@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이비 캐릭터 시트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 560px; height: 640px; box-sizing: border-box; background: #FBF8F3; color: #1E2622; font-family: 'Noto Sans KR', system-ui, sans-serif; padding: 32px; display: flex; flex-direction: column; gap: 22px; border-radius: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; font-weight: 700; color: #A3262F">캐릭터</span>
+    <h1 style="margin: 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.2">이비 <span style="font-size: 20px; color: #5A625E">신입 루돌프</span></h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #5A625E">'신이비'의 신입에서 왔어요. 뿔이 아직 새싹이라 썰매 팀에 못 들어간 막내 루돌프. 경험 카드를 하나씩 채울 때마다 뿔이 자라고, 다 채우면 포트폴리오를 선물 상자에 담아 건네줘요.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div style="background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 20px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <dc-import name="Iby" stage="{{ 0 }}" size="{{ 110 }}" hint-size="110px,119px"></dc-import>
+      <strong style="font-size: 14px">뿔 나기 전</strong>
+      <span style="font-size: 12px; color: #5A625E; text-align: center">카드 0장 · 시작 화면</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 20px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <dc-import name="Iby" stage="{{ 1 }}" size="{{ 110 }}" hint-size="110px,119px"></dc-import>
+      <strong style="font-size: 14px">새싹 뿔</strong>
+      <span style="font-size: 12px; color: #5A625E; text-align: center">카드를 채우는 중</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #ECE5DA; border-radius: 20px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <dc-import name="Iby" stage="{{ 2 }}" size="{{ 110 }}" hint-size="110px,119px"></dc-import>
+      <strong style="font-size: 14px">오너먼트 뿔</strong>
+      <span style="font-size: 12px; color: #5A625E; text-align: center">포트폴리오 완성</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; font-weight: 700; color: #5A625E">색</span>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 12px; background: #1F5C45"></span><span style="font-size: 11px; color: #5A625E">파인 #1F5C45</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 12px; background: #C8323C"></span><span style="font-size: 11px; color: #5A625E">크랜베리 #C8323C</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 12px; background: #D9A441"></span><span style="font-size: 11px; color: #5A625E">골드 #D9A441</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 12px; background: #C8956A"></span><span style="font-size: 11px; color: #5A625E">이비 #C8956A</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 12px; background: #FBF8F3; border: 1px solid #ECE5DA; box-sizing: border-box"></span><span style="font-size: 11px; color: #5A625E">스노우 #FBF8F3</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 24px; align-items: baseline">
+    <span style="font-family: Jua, sans-serif; font-size: 26px">제목은 주아</span>
+    <span style="font-size: 15px; color: #5A625E">본문은 Noto Sans KR</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":560,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

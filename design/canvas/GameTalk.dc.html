@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>NPC 대화</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFC04A}a:hover{color:#FFFFFF}
+img{image-rendering:pixelated}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #242B2A; color: #F4F1E8; font-family: 'Noto Sans KR', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: none; padding: 48px 12px 8px; display: flex; align-items: center; gap: 8px">
+    <a href="GameVillage.dc.html" aria-label="마을로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #F4F1E8; border: 2px solid #3C4A45; box-sizing: border-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column">
+      <span style="font-size: 11px; color: #C9C2B0">퀘스트 · 기술 경험</span>
+      <span style="font-size: 15px; font-weight: 700">구청별 API 형식 차이 해결</span>
+    </div>
+    <span style="font-family: DotGothic16, monospace; font-size: 13px; color: #FFC04A; border: 2px solid #3C4A45; padding: 4px 8px">질문 {{ qNum }}/4</span>
+  </header>
+
+  <div style="flex: 1 1 auto; position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 16px">
+    <svg width="390" height="40" viewBox="0 0 390 40" shape-rendering="crispEdges" aria-hidden="true" style="position: absolute; left: 0; bottom: 0"><rect x="0" y="16" width="390" height="24" fill="#323B38"></rect></svg>
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <img src="{{ ibySrc }}" alt="이비" style="width: 132px; height: 160px">
+    </div>
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 12px">
+      <sc-if value="{{ rewarded }}" hint-placeholder-val="{{ false }}">
+        <span style="font-family: DotGothic16, monospace; font-size: 16px; color: #151D1B; background: #FFC04A; border: 3px solid #151D1B; padding: 2px 8px">+15 불씨</span>
+      </sc-if>
+      <dc-import name="GameNpc" kind="planner" size="{{ 96 }}" hint-size="96px,96px"></dc-import>
+    </div>
+  </div>
+
+  <section style="flex: none; margin: 0 12px; background: #EBDDBB; color: #3A2A1C; border: 3px solid #151D1B; box-shadow: 0 0 0 3px #EBDDBB, 0 0 0 6px #151D1B; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px">
+    <span style="align-self: flex-start; margin-top: -30px; font-size: 13px; font-weight: 700; color: #FFFFFF; background: #4E8F73; border: 3px solid #151D1B; padding: 2px 10px">기획자 모모</span>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; font-weight: 500">{{ line }}</p>
+
+    <sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ choices }}" as="c" hint-placeholder-count="3">
+          <button onClick="{{ c.pick }}" style="min-height: 44px; text-align: left; padding: 8px 12px; background: #F7EFD9; color: #3A2A1C; border: 2px solid #3A2A1C; font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer">
+            <span style="font-family: DotGothic16, monospace; color: #C8323C">▶</span>{{ c.text }}
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ rewarded }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="background: #F7EFD9; border: 2px dashed #8A6E4B; padding: 8px 10px; font-size: 13px; line-height: 1.5">카드에 담길 문장: <strong>로그부터 확인해 원인을 좁혔다</strong></div>
+        <label for="more" style="font-size: 13px; font-weight: 700">한 줄만 더 (안 써도 돼요)</label>
+        <div style="display: flex; gap: 6px">
+          <input id="more" placeholder="그때 로그에서 뭐가 보였어?" style="flex: 1 1 auto; height: 44px; box-sizing: border-box; padding: 0 10px; border: 2px solid #3A2A1C; background: #FFFFFF; color: #3A2A1C; font-size: 14px">
+          <a href="GameForge.dc.html" style="flex: none; height: 44px; padding: 0 12px; box-sizing: border-box; background: #C8323C; color: #FFFFFF; border: 2px solid #151D1B; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center">다음</a>
+        </div>
+      </div>
+    </sc-if>
+  </section>
+
+  <div style="flex: none; padding: 16px 12px 26px; display: flex; justify-content: space-between; align-items: center">
+    <button onClick="{{ reset }}" style="height: 40px; padding: 0 12px; background: transparent; color: #C9C2B0; border: 2px solid #3C4A45; font-size: 13px; cursor: pointer">나중에 할래</button>
+    <span style="font-size: 12px; color: #C9C2B0">고른 답도 내 말로 고칠 수 있어요</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: null }; }
+  renderVals() {
+    const picked = this.state.picked;
+    const opts = ['로그부터 확인했어', '팀원한테 먼저 물어봤어', '비슷한 사례를 검색했어', '기억 안 나… 직접 적을래'];
+    return {
+      qNum: picked ? 2 : 1,
+      choosing: !picked,
+      rewarded: !!picked,
+      ibySrc: '../assets/iby_sprite.png',
+      line: picked ? '오, 좋은데? 불씨가 붙었어! 하나만 더 들려줄래?' : '배포가 계속 실패했을 때, 제일 먼저 뭘 했어?',
+      choices: opts.map((text) => ({ text, pick: () => this.setState({ picked: text }) })),
+      reset: () => this.setState({ picked: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
