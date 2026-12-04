@@ -1,11 +1,20 @@
 # 비밀과 개인 자료는 절대 커밋하지 않는다
 .env
 .env.*
+!.env.example
 .streamlit/
 data/demo/
 data/cache/
 data/*.db
 data/v1_code/
+share.ps1
+
+# 이전 버전 사본, 계획, 개인 자료는 각자 PC에만 둔다. 저장소에는 최신 소스만 올린다.
+archive*/
+backup*/
+plan/
+sample/
+do-not-use/
 
 .venv/
 __pycache__/
