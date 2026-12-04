@@ -13,15 +13,28 @@ class Job(BaseModel):  # L1
     unreadable_parts: list[str]
 
 
-class Decomposed(BaseModel):  # L2: 분해만 한다. 점수는 없다.
-    req_id: str
-    criterion_ids: list[str]
-    ncs_gap: bool
-    gap_note: str | None
+class Candidates(BaseModel):  # L2a: 요건 하나를 행동으로 풀고 살펴볼 곳을 고른다
+    type: Literal["수행", "도구", "지식", "태도", "지원조건"]
+    actions: list[str]
+    element_ids: list[str]
+    keywords: list[str]
+    core_terms: list[str]
+    angles: list[str]  # 이 요건을 낸 회사가 듣고 싶어 하는 관점(비용, 속도, 권한 관리 등)
 
 
-class Decomposition(BaseModel):
-    items: list[Decomposed]
+class LinkReview(BaseModel):  # 반박(objection)을 먼저 쓰고 남길지 정한다
+    item_id: str
+    objection: str
+    keep: bool
+    grade: Literal["직접", "부분", "인접"]
+
+
+class Verified(BaseModel):  # L2b: 탈락 검증과 채점 기준
+    reviews: list[LinkReview]
+    level1: str
+    level2: str
+    level3: str
+    gap_note: str
 
 
 class Profile(BaseModel):  # L3
@@ -40,7 +53,9 @@ class Experience(BaseModel):  # L4: 경험 줄기 하나
     role: list[str]
     causes: list[str]
     actions: list[str]
+    decisions: list[str]
     results: list[str]
+    collab: list[str]
     lessons: list[str]
     ai_delegated: list[str]
     source_quotes: list[str]
@@ -52,30 +67,53 @@ class Experiences(BaseModel):
 
 class Score(BaseModel):  # L5: 경험을 채점한다 (카드 한 장씩, 요건마다 한 줄)
     req_id: str
-    criterion_id: str | None
+    item_id: str | None
     score: int
     quote: str
     reason: str
+    check: str
+
+
+class Thinking(BaseModel):  # L5: 어떤 생각으로 했는가. 점수는 코드가 가중치로 계산한다
+    criterion: Literal["문제 정의", "판단 이유", "직접 행동", "결과 확인", "일하는 방식"]
+    level: int
+    quote: str
+    missing: str
 
 
 class Scores(BaseModel):
     scores: list[Score]
+    thinking: list[Thinking]
 
 
-class Question(BaseModel):  # L6
+class Route(BaseModel):  # L6a: 진행자
+    agent: Literal["planner", "senior", "number", "people"]
+    req_id: str | None
+    angle: str
+    follow_up: bool
+    why: str
+
+
+class Question(BaseModel):  # L6b: 관점 에이전트
     question: str
+    think_about: list[str]
     basis_quote: str | None
 
 
 class AddItem(BaseModel):
-    slot: Literal["problem", "role", "causes", "actions", "results", "lessons"]
+    slot: Literal["problem", "role", "causes", "actions", "decisions", "results", "collab", "lessons"]
     text: str
 
 
 class Review(BaseModel):  # L7: 답변에서 확인된 사실을 칸별로 정리
-    needs_number: bool
     feedback: str
     add_items: list[AddItem]
+
+
+class Handoff(BaseModel):  # L9: 작업했던 AI에게 넘길 인터뷰의 재료
+    gist: str
+    find_in_session: list[str]
+    ask_user: list[str]
 
 
 class Block(BaseModel):  # L8

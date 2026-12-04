@@ -10,20 +10,23 @@ except FileNotFoundError:  # 로컬에는 secrets 파일이 없고 .env를 쓴�
     SECRETS = {}
 os.environ.update(SECRETS)
 
+import agents
 import core
 import db
 import jobkorea
 import llm
+import ncs
+from ui.copy_button import copy_button
 from ui.portfolio_view import show_block, to_markdown
 
 st.set_page_config(page_title="신이비 경험 정리", layout="wide")
 DEMO = llm.ROOT / "data" / "demo"  # 개인 경험이 담긴 로컬 전용 시연 자료(커밋하지 않음)
 PRE_PROMPT = llm.ROOT / "data" / "pre_prompt.txt"
 STEPS = ["1. 공고 분석", "2. 경험 질문기", "3. 포트폴리오"]
-MAX_QUESTIONS = 3
+MAX_QUESTIONS = 5  # 관점 4개를 한 번씩 듣고 한 번 더 파고들 수 있는 수
 # NCS 분해 화면은 프로토타입 확인용. 해커톤 시연에서는 .env에 SHOW_NCS=off.
 SHOW_NCS = os.getenv("SHOW_NCS", "on") == "on"
-STATE_VERSION = 2
+STATE_VERSION = 5
 # APP_CODE를 정하면 '공유 모드': 초대 코드를 요구하고, 내 경험이 담긴 시연 자료를 숨긴다.
 APP_CODE = os.getenv("APP_CODE", "")
 
@@ -53,18 +56,34 @@ if SECRETS and not APP_CODE:
     st.stop()
 
 # ---------- 로그인 ----------
+def show_signup(value):
+    st.session_state.signup = value
+
+
 if "user" not in st.session_state:
-    st.title("경험 정리")
-    st.caption("구분용 로그인입니다. 보안 목적이 아니므로 실제로 쓰는 비밀번호를 넣지 마세요.")
-    if APP_CODE:
-        st.info("팀 시험용입니다. 입력한 내용은 앱 서버에 저장되고 AI(OpenAI)로 보내집니다. 개인정보, 키, 실제 비밀번호는 넣지 마세요. 서버가 다시 시작되면 계정과 카드가 지워질 수 있습니다.")
-    with st.form("auth"):
-        uid = st.text_input("아이디")
-        pw = st.text_input("비밀번호", type="password")
-        code = st.text_input("초대 코드", type="password") if APP_CODE else ""
-        c1, c2 = st.columns(2)
-        do_login = c1.form_submit_button("로그인", type="primary")
-        do_signup = c2.form_submit_button("가입")
+    signup = st.session_state.get("signup", False)
+    # 로그인 화면에만 붙는 회색 버튼. 로그인한 뒤에는 이 스타일이 그려지지 않는다.
+    st.html("<style>[data-testid='stFormSubmitButton'] button"
+            "{background:#e5e7eb;border:1px solid #d1d5db;color:#111827}"
+            "[data-testid='stFormSubmitButton'] button:hover{background:#d1d5db;border-color:#9ca3af;color:#111827}</style>")
+    _, middle, _ = st.columns([1, 2, 1])  # 화면 폭의 절반만 쓴다.
+    with middle:
+        st.title("회원가입" if signup else "경험 정리")
+        st.markdown(":red[프로토타입으로 회원정보 보안이 되지 않으니 실제 사용하는 비밀번호는 입력하지 마세요.]")
+        if APP_CODE:
+            st.info("팀 시험용입니다. 입력한 내용은 앱 서버에 저장되고 AI(OpenAI)로 보내집니다. 개인정보, 키, 실제 비밀번호는 넣지 마세요. 서버가 다시 시작되면 계정과 카드가 지워질 수 있습니다.")
+        with st.form("signup_form" if signup else "login_form"):
+            uid = st.text_input("아이디")
+            pw = st.text_input("비밀번호", type="password")
+            code = st.text_input("초대 코드", type="password") if APP_CODE else ""
+            with st.container(horizontal=True, horizontal_alignment="right" if signup else "distribute"):
+                if signup:
+                    do_login, do_signup = False, st.form_submit_button("가입하기")
+                else:
+                    do_login, do_signup = st.form_submit_button("로그인"), False
+                    st.form_submit_button("가입", on_click=show_signup, args=(True,))
+        if signup:  # 폼 밖에 둬야 Enter가 [가입하기]로 간다.
+            st.button("로그인으로 돌아가기", type="tertiary", on_click=show_signup, args=(False,))
     if (do_login or do_signup) and uid and pw:
         if APP_CODE and code != APP_CODE:
             st.error("초대 코드가 다릅니다.")
@@ -76,8 +95,20 @@ if "user" not in st.session_state:
         if state is None:
             st.error("아이디 또는 비밀번호가 다릅니다.")
         else:
-            # 카드 구조가 바뀌어 이전 버전의 카드와 분해 결과는 버린다.
-            if state.get("v") != STATE_VERSION:
+            if state.get("v") in (2, 3, 4):
+                # 카드는 남긴다. 새 칸을 더하고, AI가 한 일은 따로 옮긴다. v2는 NCS 분석부터 다시 한다.
+                if state["v"] == 2:
+                    state.pop("decomposition", None)
+                for c in state.get("cards", []):
+                    c.setdefault("decisions", [])
+                    c.setdefault("collab", [])
+                    core.split_ai(c)
+                    c.update(matches=[], checks=[], thinking=[], process=None, top=0, total=0, fit="다시 채점 필요")
+                if state["v"] < 4:
+                    state.pop("question", None)  # v4의 진행 중 질문은 남겨 이어서 답할 수 있게 한다.
+                state["v"] = STATE_VERSION
+            elif state.get("v") != STATE_VERSION:
+                # 카드 구조가 다른 더 이전 버전은 원문과 기본정보만 남긴다.
                 state = {k: state[k] for k in ("experience", "profile") if k in state}
                 state["v"] = STATE_VERSION
             st.session_state.user, st.session_state.data = uid, state
@@ -118,7 +149,7 @@ if step == STEPS[0]:
             job = core.extract_job(body, images)
         data["job"], data["from_duties"] = job, not job["requirements"]
         req_text = "\n".join(job["requirements"] or job["duties"])
-        with st.spinner("NCS 수행준거로 분해하는 중"):
+        with st.spinner("NCS와 연결하고 다시 검증하는 중"):
             run_decompose(req_text)
         st.session_state.req_edit = req_text
         save()
@@ -137,25 +168,42 @@ if step == STEPS[0]:
         st.session_state.setdefault("req_edit", data.get("req_text", ""))
         edited = st.text_area("필수요건 (한 줄에 하나, 틀렸으면 고치세요)", key="req_edit", height=160)
         if st.button("고친 요건으로 다시 분해"):
-            with st.spinner("다시 분해하는 중"):
+            with st.spinner("NCS와 다시 연결하는 중"):
                 run_decompose(edited)
             save()
 
+        if data.get("reqs") and not data.get("decomposition"):
+            st.warning("분석 방식이 바뀌었습니다. '고친 요건으로 다시 분해'를 눌러 주세요.")
         if SHOW_NCS and data.get("decomposition"):
-            st.subheader("NCS 분해 결과 (프로토타입 확인용)")
+            st.subheader("NCS 분석 결과 (프로토타입 확인용)")
+            st.caption("NCS 두 분야에서 후보를 고른 뒤, 후보마다 틀릴 이유를 따져 남긴 것입니다. 사람 검수 전입니다.")
             by_req = {x["req_id"]: x for x in data["decomposition"]}
             for r in data["reqs"]:
-                item = by_req.get(r["id"], {"criterion_ids": [], "gap_note": None})
-                with st.expander(f"{r['id']}. {r['text']}" + ("" if item["criterion_ids"] else "  ·  NCS 미수록")):
-                    for cid in item["criterion_ids"]:
-                        st.markdown(f"- {core.CRITERIA[cid]}  \n  `{cid}`")
-                    if not item["criterion_ids"]:
-                        st.caption((item["gap_note"] or "해당 수행준거 없음") + " · 경험 채점은 요건 문장으로 합니다.")
+                item = by_req.get(r["id"])
+                if not item:
+                    continue
+                if item["type"] == "지원조건":
+                    st.markdown(f"**{r['id']}.** {r['text']}  ·  지원조건이라 경험 채점에서 뺍니다.")
+                    continue
+                flags = core.link_flags(item)
+                with st.expander(f"{r['id']}. {r['text']}  ·  {item['type']}  ·  연결 {item['grade']}"):
+                    if flags:
+                        st.warning(" / ".join(flags))
+                    st.caption("풀어쓴 행동: " + " / ".join(item["actions"]))
+                    st.caption("듣고 싶어 하는 관점: " + (" / ".join(item.get("angles", [])) or "다시 분해하면 표시됩니다"))
+                    for k in item["links"]:
+                        st.markdown(f"- **{k['grade']}** · {ncs.label(k['id'])}  \n  `{k['id']}` 검토 메모: {k['note']}")
+                    if item["gap_note"]:
+                        st.caption(f"NCS로 설명되지 않는 부분: {item['gap_note']}")
+                    st.markdown("**채점 기준**\n" + "\n".join(f"- {n}점: {t}" for n, t in enumerate(item["rubric"], 1)))
+                    if item["rejected"]:
+                        st.caption("제외한 후보  \n" + "  \n".join(
+                            f"· {ncs.label(x['id'])} → {x['reason']}" for x in item["rejected"][:8]))
 
 # ---------- (B) 경험 질문기 ----------
 elif step == STEPS[1]:
     st.header("경험 질문기")
-    if not data.get("reqs"):
+    if not data.get("reqs") or not data.get("decomposition"):
         st.info("먼저 1. 공고 분석을 끝내 주세요.")
         st.stop()
 
@@ -205,27 +253,51 @@ elif step == STEPS[1]:
             st.error("경험을 찾지 못했습니다. 문제와 한 일이 드러나게 더 적어 주세요.")
 
     if cards:
+        rows, skipped = core.coverage(cards, data["reqs"], data["decomposition"])
+        if rows:
+            st.subheader("요건별 충족 현황")
+            strong = sum(x["score"] >= 2 for x in rows)
+            st.markdown(f"직접 수행 근거(2점 이상)가 있는 요건: **{strong} / {len(rows)}**  ·  3점: {sum(x['score'] == 3 for x in rows)}개")
+            st.caption(f"분모는 채점 대상 요건 {len(rows)}줄입니다(지원조건 {skipped}줄 제외). 요건이 적으면 비율이 크게 흔들립니다.")
+            st.markdown("\n".join(f"- {x['score']}점 · {x['id']} {x['text']}" + (f"  ← {x['card']}" if x["card"] else "")
+                                   for x in rows))
         st.subheader("카드")
         req_text = {r["id"]: r["text"] for r in data["reqs"]}
-        order = sorted(range(len(cards)), key=lambda i: (cards[i]["top"], cards[i]["total"]), reverse=True)
+        if any(c.get("process") is None for c in cards):
+            if st.button("카드 다시 채점", type="primary"):
+                with st.spinner("다시 채점하는 중"):
+                    core.score_cards(cards, data["reqs"], data["decomposition"])
+                save()
+                st.rerun()
+        order = sorted(range(len(cards)), key=lambda i: core.rank(cards[i]), reverse=True)
         for i in order:
             c = cards[i]
             missing = core.missing_slots(c)
             state = "완성" if not missing else "미완성: " + ", ".join(core.SLOTS[m] for m in missing)
-            with st.expander(f"{c['title']}  ·  {c['fit']} (합계 {c['total']}점)  ·  {state}"):
+            process = "미채점" if c.get("process") is None else f"{c['process']}/100"
+            with st.expander(f"{c['title']}  ·  {c['fit']}  ·  생각 과정 {process}  ·  {state}"):
+                if c.get("thinking"):
+                    st.markdown(f"**생각 과정 {process}** (기술 난이도가 아니라 어떤 생각으로 했는지)")
+                    st.markdown("\n".join(
+                        f"- {t['criterion']} (가중치 {agents.WEIGHTS[t['criterion']]}): {['없음', '조금', '드러남'][t['level']]}"
+                        + (f" — 더 있으면 좋은 것: {t['missing']}" if t["level"] < 2 and t["missing"] else "")
+                        for t in c["thinking"]))
                 st.markdown("**공고와 연결한 근거**")
                 for m in c["matches"]:
                     st.markdown(f"- **{m['score']}점** · {m['req_id']} {req_text.get(m['req_id'], '')}")
-                    crit = core.CRITERIA.get(m["criterion_id"], "NCS 미수록(요건 문장으로 판단)")
+                    crit = ncs.label(m["item_id"]) if m["item_id"] else "NCS 항목 없이 요건 기준으로 판단"
                     st.caption(f"기준: {crit}  \n내 경험: “{m['quote']}”  \n이유: {m['reason']}")
                 if not c["matches"]:
                     st.caption("지금 요건과 연결되는 근거가 없습니다.")
+                if c.get("checks"):
+                    st.caption("확인 필요(점수에 넣지 않음)  \n" + "  \n".join(
+                        f"· {x['req_id']} {x['note']}" for x in c["checks"]))
                 # 칸 내용은 여기서 바로 고친다. 키에 rev를 넣어 답변 반영 뒤 새 값이 보이게 한다.
                 with st.form(f"edit_{c['id']}_{c['rev']}"):
                     title = st.text_input("제목", value=c["title"])
                     inputs = {k: st.text_area(
                         f"{label}" + (f" (필요 {core.REQUIRED[k]}개 이상)" if k in core.REQUIRED else " (선택)"),
-                        value="\n".join(c[k]), height=100, placeholder="한 줄에 하나") for k, label in core.SLOTS.items()}
+                        value="\n".join(c.get(k, [])), height=100, placeholder="한 줄에 하나") for k, label in core.SLOTS.items()}
                     saved = st.form_submit_button("수정 저장")
                 if saved:
                     c["title"], c["edited"], c["rev"] = title, True, c["rev"] + 1
@@ -244,52 +316,73 @@ elif step == STEPS[1]:
                     save()
                     st.rerun()
 
-        open_ids = [c["id"] for c in cards if core.missing_slots(c) or c["qa"]]
-        if open_ids:
-            st.subheader("질문으로 빈 칸 채우기")
-            st.caption("완성 기준: 문제 상황 1, 내 역할 1, 원인 1, 과정 2, 결과 1개 이상. 숫자는 없어도 됩니다.")
-            by_id = {c["id"]: c for c in cards}
-            card = by_id[st.selectbox("카드", open_ids, format_func=lambda x: by_id[x]["title"])]
-            for turn in card["qa"]:
-                st.chat_message("assistant").write(turn["question"])
-                st.chat_message("user").write(turn["answer"])
-                if turn["added"]:
-                    st.caption("카드에 넣은 것  \n" + "  \n".join(f"· {x}" for x in turn["added"]))
-                elif turn["answer"] != "(넘어감)":
-                    st.caption("카드에 새로 넣을 내용을 찾지 못했어요.")
-                if turn["feedback"]:
-                    st.caption(f"더 적으면 좋은 것: {turn['feedback']}")
-            q = data.get("question")
-            if not core.missing_slots(card):
-                st.success("완성 카드입니다.")
-            elif len(card["qa"]) >= MAX_QUESTIONS:
-                st.warning("질문 3번을 모두 썼습니다. 남은 칸은 위 '수정'에서 직접 채울 수 있습니다.")
-            elif not q or q["card"] != card["id"]:
-                if st.button(f"질문 받기 ({len(card['qa']) + 1}/{MAX_QUESTIONS})", type="primary"):
-                    with st.spinner("질문을 만드는 중"):
-                        data["question"] = {"card": card["id"], **core.ask(card, data["profile"])}
-                    save()
-                    st.rerun()
+        st.subheader("관점별 질문으로 경험 구체화")
+        st.caption("기획자, 선배 개발자, 수치 담당, 인사·대표가 번갈아 묻습니다. 완성 기준: 문제 상황·내 역할·원인·선택과 이유·결과 1개, 과정 2개 이상.")
+        by_id = {c["id"]: c for c in cards}
+        card = by_id[st.selectbox("카드", [cards[i]["id"] for i in order], format_func=lambda x: by_id[x]["title"])]
+        for turn in card["qa"]:
+            who = agents.AGENTS.get(turn.get("agent"), {}).get("name", "질문")
+            st.chat_message("assistant").markdown(f"**{who}** · {turn['question']}")
+            if core.INTERVIEW_MARK in turn["answer"]:
+                with st.chat_message("user"):
+                    with st.expander("대화했던 AI와의 인터뷰 결과"):
+                        st.text(turn["answer"])
             else:
-                st.chat_message("assistant").write(q["question"])
-                label = core.SLOTS.get(q["slot"], "전과 후의 수치")
-                what, frame, example = core.GUIDES[q["slot"]]
-                with st.container(border=True):
-                    st.markdown(f"**답변 가이드** · {q['stage']} · {label}")
-                    st.markdown(f"- 무엇을 쓰나: {what}\n- 이 틀로 써도 돼요: `{frame}`\n- 예시(다른 상황): {example}")
-                    st.caption("짧게 써도 됩니다. 모르거나 기억나지 않으면 넘어가세요.")
-                if st.button("모르겠어요, 넘어가기"):
-                    core.skip(card, q)
-                    data.pop("question")
-                    save()
-                    st.rerun()
-                if answer := st.chat_input("떠오르는 만큼 답해 주세요"):
-                    with st.spinner("답변을 확인하는 중"):
-                        core.review(card, q, answer)
-                        core.score_cards([card], data["reqs"], data["decomposition"])
-                    data.pop("question")
-                    save()
-                    st.rerun()
+                st.chat_message("user").write(turn["answer"])
+            if turn["added"]:
+                st.caption("카드에 넣은 것  \n" + "  \n".join(f"· {x}" for x in turn["added"]))
+            elif turn["answer"] != "(넘어감)":
+                st.caption("카드에 새로 넣을 내용을 찾지 못했어요.")
+            if turn["feedback"]:
+                st.caption(f"더 적으면 좋은 것: {turn['feedback']}")
+        q = data.get("question")
+        if len(card["qa"]) >= MAX_QUESTIONS:
+            st.warning(f"질문 {MAX_QUESTIONS}번을 모두 썼습니다. 남은 내용은 위 '수정'에서 직접 채울 수 있습니다.")
+        elif not q or q["card"] != card["id"] or "agent" not in q:
+            choice = st.radio("누가 물어볼까요?", ["진행자에게 맡기기", *agents.AGENTS], horizontal=True,
+                              format_func=lambda k: agents.AGENTS[k]["name"] if k in agents.AGENTS else k)
+            if st.button(f"질문 받기 ({len(card['qa']) + 1}/{MAX_QUESTIONS})", type="primary"):
+                with st.spinner("누가 물을지 정하고 질문을 만드는 중"):
+                    forced = choice if choice in agents.AGENTS else None
+                    data["question"] = {"card": card["id"], **agents.ask(card, data["reqs"], data["decomposition"], forced,
+                                                                                  [core.SLOTS[m] for m in core.missing_slots(card)],
+                                                                                  MAX_QUESTIONS - len(card["qa"]))}
+                save()
+                st.rerun()
+        else:
+            agent = agents.AGENTS[q["agent"]]
+            req = next((r["text"] for r in data["reqs"] if r["id"] == q["req_id"]), None)
+            st.caption(f"**{agent['name']}**{' · 이어서 묻기' if q['follow_up'] else ''} · 이 질문을 하는 이유: {q['why']}"
+                       + (f"  \n공고 요건 “{req}” · 관점: {q['angle']}" if req else f"  \n관점: {q['angle']}"))
+            st.chat_message("assistant").write(q["question"])
+            what, frame, example = agent["guide"]
+            with st.container(border=True):
+                if q["think_about"]:
+                    st.markdown("**이런 쪽도 떠올려 보세요**\n" + "\n".join(f"- {x}" for x in q["think_about"]))
+                st.markdown(f"**답변 가이드**\n- 무엇을 쓰나: {what}\n- 이 틀로 써도 돼요: `{frame}`\n- 예시(다른 상황): {example}")
+                st.caption(f"핵심만 짧게 써도 됩니다. {agents.HINDSIGHT}")
+            left, right = st.columns([1, 1])
+            if left.button("대화했던 AI에게 물어보기", help="기억이 안 날 때, 그 작업을 함께 한 AI에게 인터뷰를 받는 프롬프트를 만듭니다"):
+                with st.spinner("인터뷰 프롬프트를 만드는 중"):
+                    q["handoff"] = agents.handoff(card, q)
+                save()
+                st.rerun()
+            if right.button("모르겠어요, 넘어가기"):
+                core.skip(card, q)
+                data.pop("question")
+                save()
+                st.rerun()
+            if q.get("handoff"):
+                st.info("1. 프롬프트를 복사해 그 작업을 했던 AI 대화에 붙여 넣으세요.  \n2. 인터뷰가 끝나면 나온 결과의 복사 버튼을 누르세요.  \n3. 아래 입력칸에 그대로 붙여 넣으세요.")
+                copy_button(q["handoff"], "프롬프트 복사")
+                st.code(q["handoff"], language="markdown", wrap_lines=True, height=280)
+            if answer := st.chat_input("떠오르는 만큼 답하거나, 인터뷰 결과를 붙여 넣어 주세요"):
+                with st.spinner("답변을 확인하는 중"):
+                    core.review(card, q, answer)
+                    core.score_cards([card], data["reqs"], data["decomposition"])
+                data.pop("question")
+                save()
+                st.rerun()
 
 # ---------- (C) 포트폴리오 ----------
 else:
@@ -299,14 +392,22 @@ else:
         st.stop()
     by_id = {c["id"]: c for c in cards}
     # 추천은 LLM 없이 코드 점수: 완성 여부 > 최고점 > 합계
-    order = sorted(by_id, key=lambda x: (not core.missing_slots(by_id[x]), by_id[x]["top"], by_id[x]["total"]), reverse=True)
+    order = sorted(by_id, key=lambda x: (not core.missing_slots(by_id[x]), *core.rank(by_id[x])), reverse=True)
     chosen = st.multiselect("추천 카드 3장 (바꿀 수 있습니다)", order, default=order[:3], max_selections=3,
                             format_func=lambda x: by_id[x]["title"] + ("" if not core.missing_slots(by_id[x]) else " (미완성)"))
     if st.button("포트폴리오 만들기", type="primary", disabled=len(chosen) != 3):
         with st.spinner("세 덩어리를 만드는 중"):
-            data["blocks"] = [core.make_block(by_id[x], data["reqs"]) for x in chosen]
+            data["blocks"] = [core.make_block(by_id[x], data["reqs"], data.get("decomposition", [])) for x in chosen]
+            data["interview"] = {}
         save()
     if blocks := data.get("blocks"):
-        for b in blocks:
+        for n, b in enumerate(blocks):
             show_block(b)
+            asked = data.setdefault("interview", {})
+            if st.button("이 덩어리로 면접 예상 질문 받기", key=f"iv_{n}"):
+                with st.spinner("네 관점에서 읽는 중"):
+                    asked[str(n)] = agents.interview(b, data["reqs"], data.get("decomposition", []))
+                save()
+            for x in asked.get(str(n), []):
+                st.markdown(f"- **{agents.AGENTS[x['agent']]['name']}**: {x['question']}")
         st.download_button("마크다운 내려받기", to_markdown(blocks), "portfolio.md")
