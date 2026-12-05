@@ -1,0 +1,172 @@
+@import url('./workshop-walk.css');
+
+#record-workshop {
+  --rw-ink:#352d20;
+  --rw-green:#233a2d;
+  width:min(94vw,43svh,420px); max-width:94vw; max-height:87svh;
+  padding:0; border:2px solid #c4a679; border-radius:5px; background:#f4e9d1;
+  box-shadow:0 0 0 3px #352f21,0 14px 45px #151c16a8;
+  color:var(--rw-ink); overflow:hidden; font:14px/1.5 system-ui,sans-serif;
+  overflow-wrap:anywhere; color-scheme:light;
+}
+#record-workshop[open]{display:flex;flex-direction:column}
+#record-workshop::backdrop{background:#101910be}
+#record-workshop .rw-header{background:linear-gradient(90deg,#233628f5,#273929c9),url('./assets/place-record.webp') center 44%/cover;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:#ffedc5}
+#record-workshop .rw-header h2{font:22px/1.45 var(--pixel);margin:0}
+#record-workshop .rw-header button{background:#273628bd;color:#ffe9bf;border-color:#b19c72}
+#record-workshop .rw-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 18px;scroll-padding:12px}
+#record-workshop :is(h3,h4,p,blockquote){margin:0}
+#record-workshop h3{font:17px/1.5 var(--pixel);margin:14px 0 9px}
+#record-workshop h4{font-size:14px;margin:12px 0 4px}
+#record-workshop ul{padding-inline-start:18px;margin:4px 0 10px}
+#record-workshop button:where(:not(.primary)){border:1px solid #a99a76;border-radius:3px;padding:8px 10px;min-height:38px;font:inherit;cursor:pointer;color:var(--rw-ink);background:#f8efd9}
+#record-workshop button:disabled{cursor:default;opacity:.65}
+#record-workshop button.primary{width:100%;font-size:15px}
+#record-workshop .rw-status{background:#f9d896;padding:8px 16px;border-bottom:1px solid #bfa774}
+#record-workshop .rw-intro{margin:4px 0 14px;line-height:1.7}
+#record-workshop .rw-job{color:#66583c;font-size:13px}
+#record-workshop summary{padding:6px 0;cursor:pointer}
+#record-workshop details{font:inherit}
+#record-workshop .rw-coverage{padding:0 10px;border:1px solid #bfad8a;background:#e8ddbf}
+#record-workshop .rw-coverage-row{border-top:1px solid #cbba99;padding:7px 0}
+#record-workshop .rw-coverage-row p,#record-workshop .rw-caption{color:#5d593c;font-size:13px}
+#record-workshop .rw-card{background:#fff6df;border:1px solid #bfac86;padding:9px 12px;margin:8px 0}
+#record-workshop .rw-card:has(.rw-choice input:checked){border-left:4px solid #66815a;padding-left:9px}
+#record-workshop .rw-choice{display:flex;align-items:center;gap:9px;min-height:36px;font-size:15px}
+#record-workshop input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#405d41}
+#record-workshop .rw-caption{display:block;margin-left:29px}
+#record-workshop .rw-evidence{margin:6px 0 0;border-top:1px dashed #cab797}
+#record-workshop .rw-slots{margin:8px 0}
+#record-workshop dt{font-weight:650}#record-workshop dd{margin:0}
+#record-workshop .rw-quote{margin:8px 0;padding:8px 10px;border-left:2px solid #ac986e;background:#f4e8cc}
+#record-workshop blockquote{margin:5px 0;font-style:italic}
+#record-workshop .rw-hint{color:#675840;margin:7px 0;font-size:13px}
+#record-workshop .rw-controls,#record-workshop .rw-bottom{display:flex;gap:8px;margin-top:12px}
+#record-workshop .rw-bottom{flex-direction:column}
+#record-workshop .rw-editor label{display:block;margin:12px 0 3px}
+#record-workshop .rw-editor :is(input,textarea){display:block;width:100%;margin:3px 0;padding:7px;border:1px solid #887957;background:white;color:#29271e;font-size:16px}
+#record-workshop .rw-confirm{padding:10px;background:#eee1c5}#record-workshop .rw-confirm p{margin-bottom:8px}
+#record-workshop .rw-nav{display:flex;gap:6px;margin:8px 0 16px}
+#record-workshop .rw-nav [aria-pressed=true]{background:var(--rw-green);color:#ffedc5}
+#record-workshop .rw-page{border-bottom:1px solid #c7b594;padding-bottom:16px}
+#record-workshop .rw-flow{padding-inline-start:22px;margin:8px 0 14px;color:#4a5d45}
+#record-workshop .rw-interview{border:1px solid #c0ac87;padding:4px 10px}
+#record-workshop .rw-interview p{margin-bottom:8px}
+
+#record-workshop .rw-provenance{font-size:13px;margin:2px 0 8px;color:#4b553e}
+#record-workshop .rw-provenance summary{padding:3px 0}
+#record-workshop .rw-provenance blockquote,#record-workshop .rw-interview blockquote{padding:5px 9px;border-left:2px solid #a68e63;background:#ede1c6}
+#record-workshop .rw-interview details{margin:3px 0 16px}
+#record-workshop .rw-page+.primary{margin-top:14px}
+
+#record-workshop .rw-project{margin:16px 0}
+#record-workshop .rw-project>h4{font:14px/1.6 var(--pixel);color:#486044;border-bottom:1px solid #bcac8b;padding-bottom:4px}
+
+#record-workshop {
+  width:min(calc(100vw - 14px), max(306px,45svh),410px);
+  max-height:min(92svh,94dvh);border-radius:8px;
+}
+#record-workshop .rw-header {flex:none;min-height:57px;padding:9px 14px;border-bottom:2px solid #bba36f;}
+#record-workshop .rw-header h2 {font-size:19px;}
+#record-workshop .rw-header .rw-back {padding:6px 9px;color:#fff3ce;background:#283a2cd9;border-color:#99a17f;}
+#record-workshop .rw-body {padding:12px 15px 18px;}
+#record-workshop:is([data-room=hall],[data-room=upstairs],[data-room=glade]) .rw-body {padding:0;}
+#record-workshop[data-location=portfolio] .rw-header {background:#384b41;}
+.rw-map {
+  position:relative;isolation:isolate;width:100%;aspect-ratio:.78;
+  background-color:#514c35;background-position:center;background-size:cover;
+  border-bottom:3px solid #b79d66;
+}
+.rw-hall,.rw-upstairs {background-image:url('./assets/workshop-interior.webp');}
+.rw-glade {background-image:url('./assets/portfolio-glade.webp');background-position:center 43%;}
+.rw-guide {padding:4px 15px 15px;}
+#record-workshop .rw-guide h3 {color:#304d34;font-size:17px;}
+#record-workshop .rw-guide p,.rw-review-form label {word-break:keep-all;line-height:1.65;}
+#record-workshop .rw-guide .primary {margin-top:9px;}
+#record-workshop .rw-review blockquote {margin:5px 0 13px;padding:8px 12px;border-left:2px solid #a28b59;background:#fff7df;}
+#record-workshop .rw-review select,#record-workshop .rw-review-form textarea {
+  display:block;width:100%;margin:6px 0 14px;min-height:44px;font:16px/1.5 system-ui,sans-serif;
+  padding:8px;background:#fffaf0;color:#322f27;border:1px solid #a79a7a;border-radius:4px;
+}
+#record-workshop .rw-review-form label {font-weight:600;color:#2e4832;}
+.rw-revision-result {padding:11px 14px;margin:4px 0 14px;background:#e3edcf;border:1px solid #84936c;border-radius:4px;}
+#record-workshop .rw-revision-result h3 {margin:0 0 6px;}
+.rw-formats {padding:10px;border:1px solid #c1ad84;border-radius:4px;margin:16px 0;}
+.rw-formats legend {font:15px var(--pixel);}
+.rw-formats>div {margin-bottom:9px;padding:7px 8px;border-radius:3px;}
+.rw-formats>div:has(input:checked) {background:#e1e6cd;}
+.rw-formats label {display:flex;align-items:center;gap:7px;min-height:38px;}
+.rw-formats input {accent-color:#365a3f;}
+.rw-formats details {margin:0;}
+.rw-formats a {color:#31543c;}
+.rw-source + .rw-source {border-top:1px solid #b6b89c;margin-top:8px;padding-top:8px;}
+.rw-room-walk {
+  position:relative;isolation:isolate;height:clamp(170px,26svh,215px);
+  margin-bottom:12px;overflow:hidden;border-radius:4px;background-color:#514c35;
+}
+.rw-cards,.rw-desks {background-image:url('./assets/workshop-interior.webp');background-size:168% auto;}
+.rw-cards {background-position:left 27%;}
+.rw-desks {background-position:right 27%;}
+.rw-binding,.rw-portfolio {background-image:url('./assets/portfolio-glade.webp');background-size:156% auto;}
+.rw-binding {background-position:left 43%;}
+.rw-portfolio {background-position:right 56%;}
+#game>#record-workshop[open]{position:absolute;inset:0;z-index:16;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:inherit;box-shadow:none;padding:var(--system-top) 0 var(--system-bottom);background:#2c4033}
+#record-workshop[open] .rw-body{flex:1;background-color:#f4e9d1}
+.ibi-ending{position:relative;height:52%;min-height:225px;background:url('./assets/portfolio-glade.webp') center 60%/cover;isolation:isolate}
+.ibi-ending img{position:absolute;bottom:12%;left:23%;width:54%;image-rendering:pixelated}
+.ibi-ending img:last-child{animation:ibi-kindle 2.8s ease both}
+@keyframes ibi-kindle{0%,30%{opacity:0}65%{filter:brightness(2.1);opacity:1}100%{filter:none}}
+#game #north-gate{position:absolute;left:50%;top:11%;transform:translateX(-50%);font:11px var(--pixel);pointer-events:auto}
+#game:not(.village) #north-gate{display:none}
+#game:has(>#record-workshop[open])>:not(#record-workshop){visibility:hidden}
+.ibi-ending img:first-child{animation:ibi-shed 2.8s ease forwards}
+@keyframes ibi-shed{0%,30%{opacity:1}65%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ibi-ending img:first-child{display:none}}
+
+#game>#record-workshop:is([data-room=hall],[data-room=upstairs],[data-room=glade]){padding:0}
+#record-workshop:is([data-room=hall],[data-room=upstairs],[data-room=glade]) .rw-header{position:absolute;inset:0 0 auto;z-index:6;padding:calc(var(--system-top) + 10px) 4% 10px;background:linear-gradient(#13271ee6,transparent);pointer-events:none}
+#record-workshop .rw-header button{pointer-events:auto}
+#record-workshop .rw-body>.rw-map.ww-map{width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;background-size:100% 100%}
+#record-workshop .ww-player{width:14.22%}
+#record-workshop .ww-companion{width:10.77%}
+.room-mission{width:min(80vw,330px);border:2px solid #d9bd85;padding:16px;background:#23372a;color:#ffedc5;font:14px/1.6 var(--pixel)}
+.room-mission::backdrop{background:#12201799}
+#record-workshop .room-mission .rw-guide{background:transparent;padding:0 0 12px;color:inherit}
+#record-workshop .room-mission .rw-guide h3{color:inherit}
+#mentor-note[open]{background:#26382c;overflow:hidden}
+#mentor-note .meeting-stage{
+  flex:0 0 47%;container-type:size;background-size:cover;background-position:center 78%;
+  --actor-height:min(49cqw,61cqh);
+}
+#mentor-note .meeting-stage #meeting-trainer{
+  left:9%;bottom:10%;height:var(--actor-height);width:auto;
+  background-image:url('./assets/village-walk.webp');background-size:900% 600%;background-position-x:87.5%;
+}
+#mentor-note .meeting-stage #mentor-portrait{
+  right:9%;bottom:10%;height:var(--actor-height);width:auto;transform:scaleX(-1);
+}
+#mentor-note .meeting-stage #meeting-ibi{left:3%;bottom:6%;width:14%}
+#mentor-note[open] .meeting-talk{flex:1;min-height:0;overflow:auto;margin:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.growth-moment:popover-open{position:fixed;inset:auto;margin:0;box-sizing:border-box;border:0;background:#08100dc9;color:#fff0cb;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none;gap:12px;padding:7%;font:15px/1.6 var(--pixel);animation:growth-fade 2.2s ease both}
+.growth-moment img{width:26%;image-rendering:pixelated;animation:growth-glow 1s ease-out}
+.growth-moment strong{font-size:21px}
+@keyframes growth-fade{0%,100%{opacity:0}14%,84%{opacity:1}}
+@keyframes growth-glow{from{filter:brightness(3);transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.growth-moment,.growth-moment img{animation:none!important}}
+#meeting-card-arrived{position:absolute;top:calc(var(--system-top) + 8px);right:4%;z-index:2;background:#263d30;color:#ffeac0;font:13px var(--pixel);border:1px solid #c7a66e;border-radius:4px;padding:9px}
+.growth-figures{display:grid;place-items:center;width:32%;height:18%}
+.growth-figures img{grid-area:1/1;width:100%;max-height:100%;object-fit:contain}
+.growth-figures img:first-child{animation:growth-before 1.3s both}
+.growth-figures img:last-child{animation:growth-after 1.3s both}
+@keyframes growth-before{0%,24%{opacity:1}65%,100%{opacity:0}}
+@keyframes growth-after{0%,24%{opacity:0}65%{opacity:1;filter:brightness(2.3)}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.growth-figures img:first-child{display:none}}
+.workshop-doorway{position:absolute;pointer-events:none;overflow:hidden;border-radius:50% 50% 0 0 / 28% 28% 0 0;background:linear-gradient(105deg,#1c1711,#64452b);perspective:100px}
+.workshop-doorway>i{position:absolute;inset:0;transform-origin:left center}
+#game.entering-workshop #mentor-stations{visibility:hidden;pointer-events:none}
+.ww-exit-passage{position:absolute;inset:0;z-index:4;clip-path:inset(0 0 8%);pointer-events:none}
+.ww-leaving .workshop-doorway{z-index:-3;background:#131a19}
+.ww-leaving .ww-place{visibility:hidden}
+#record-workshop .rw-hall .ww-place[data-destination=village]{transform:translate(-50%,-50%)}
+
+#record-workshop:not([data-room]) .rw-body{background:#303d30 url('./assets/workshop-interior.webp') center/100% 100%}

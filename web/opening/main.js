@@ -3,19 +3,18 @@ import * as THREE from 'three';
 // ---------- 기본 설정 ----------
 const canvas = document.getElementById('stage');
 const frame = document.getElementById('frame');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#131a19');
-scene.fog = new THREE.Fog('#131a19', 9, 22);
+renderer.setClearColor(0x000000, 0);
 
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-const camBase = new THREE.Vector3(0, 2.3, 10.2);
-const camLook = new THREE.Vector3(0, 0.85, 0);
+const camBase = new THREE.Vector3(0, 2.45, 7.7);
+const camLook = new THREE.Vector3(0, 1.46, 0);
 camera.position.copy(camBase);
 
 function resize() {
@@ -24,7 +23,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(frame);
 resize();
 
 // ---------- 재질 도우미 ----------
@@ -89,54 +88,25 @@ const rim = new THREE.DirectionalLight('#7fb6ff', 2.2);
 rim.position.set(3, 3, -4);
 scene.add(rim);
 
-// ---------- 배경: 눈 덮인 작은 언덕, 소나무, 별, 눈송이 ----------
-const ground = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.6, 48), toon('#223030'));
-ground.position.y = -0.3;
-scene.add(ground);
-const snowCap = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.6, 0.06, 48), toon('#8ea2a2'));
-snowCap.position.y = 0.01;
-scene.add(snowCap);
-
+// ---------- 눈밭 위의 그림자와 눈송이 ----------
 const shadowTex = canvasTex(128, 128, (g) => {
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(10,14,14,.55)'); grd.addColorStop(1, 'rgba(10,14,14,0)');
+  grd.addColorStop(0, 'rgba(33,21,57,.84)'); grd.addColorStop(1, 'rgba(10,14,14,0)');
   g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
 });
-const blob = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
 blob.rotation.x = -Math.PI / 2;
 blob.position.y = 0.05;
 scene.add(blob);
 
-function pine(x, z, s) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.4, 8), toon('#3b2a20'));
-  trunk.position.y = 0.2; g.add(trunk);
-  [[0.75, 0.9, 0.65], [0.58, 0.75, 1.15], [0.4, 0.6, 1.6]].forEach(([r, hgt, y]) => {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(r, hgt, 9), toon('#1f4a3b'));
-    c.position.y = y; g.add(c);
-    const s2 = new THREE.Mesh(new THREE.ConeGeometry(r * 0.78, hgt * 0.35, 9), toon('#d7e2e2'));
-    s2.position.y = y + hgt * 0.33; g.add(s2);
-  });
-  g.position.set(x, 0, z); g.scale.setScalar(s);
-  scene.add(g);
-}
-pine(-2.1, -2.4, 1.1); pine(2.3, -2.9, 1.3); pine(-3.8, -6, 1.8); pine(4.2, -6.5, 2); pine(0.4, -8.5, 2.4);
-
-const stars = new THREE.Points(
-  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
-    Array.from({ length: 160 }, () => [(rand() - 0.5) * 40, 4 + rand() * 14, -18 - rand() * 6]).flat(), 3)),
-  new THREE.PointsMaterial({ color: '#fff3d6', size: 0.09, transparent: true, opacity: 0.8, fog: false })
-);
-scene.add(stars);
-
-const SNOW = 220;
+const SNOW = 155;
 const snowPos = new Float32Array(SNOW * 3);
 for (let i = 0; i < SNOW; i++) {
   snowPos[i * 3] = (rand() - 0.5) * 12; snowPos[i * 3 + 1] = rand() * 8; snowPos[i * 3 + 2] = (rand() - 0.5) * 10 - 1;
 }
 const snow = new THREE.Points(
   new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(snowPos, 3)),
-  new THREE.PointsMaterial({ map: glowSprite('rgba(255,255,255,1)'), size: 0.09, transparent: true, depthWrite: false, opacity: 0.75 })
+  new THREE.PointsMaterial({ map: glowSprite('rgba(255,255,255,1)'), size: 0.037, transparent: true, depthWrite: false, opacity: 0.7 })
 );
 scene.add(snow);
 
@@ -179,51 +149,26 @@ for (let i = 0; i <= 32; i++) {
   const r = Math.sqrt(Math.max(0, 1 - y * y)) * (1 - 0.16 * y) * 0.72;
   eggProfile.push(new THREE.Vector2(r, y * EGG_H));
 }
-const eggBaseTex = spotTexture('#6a4637', '#c8622f', 70, 4, 9);
+const eggBaseTex = spotTexture('#3c203d', '#794353', 60, 3, 7);
 
-const crackCanvas = document.createElement('canvas');
-crackCanvas.width = 1024; crackCanvas.height = 512;
-const crackG = crackCanvas.getContext('2d');
-const crackTex = new THREE.CanvasTexture(crackCanvas);
-crackTex.colorSpace = THREE.SRGBColorSpace;
-
-// 금은 앞쪽(u=0.5)에서 시작해 단계마다 번진다
-const crackPaths = [
-  [[0.39, 0.60], [0.42, 0.56], [0.40, 0.51], [0.44, 0.47]],
-  [[0.42, 0.56], [0.47, 0.58], [0.50, 0.54], [0.54, 0.57], [0.57, 0.52]],
-  [[0.40, 0.51], [0.36, 0.49], [0.33, 0.53], [0.29, 0.50], [0.26, 0.54], [0.22, 0.51]],
-  [[0.44, 0.47], [0.46, 0.41], [0.50, 0.39]],
-  [[0.54, 0.57], [0.56, 0.64], [0.53, 0.69]],
-  [[0.33, 0.53], [0.34, 0.60], [0.31, 0.65]]
-];
-const crackStages = [[], [0], [0, 1, 3], [0, 1, 2, 3, 4, 5]];
-function drawCracks(stage) {
-  const g = crackG, w = 1024, h = 512;
-  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  crackStages[stage].forEach((idx) => {
-    const path = crackPaths[idx];
-    [[18, 'rgba(255,120,30,.35)'], [8, '#ff9a3c'], [3, '#fff1b8']].forEach(([lw, col]) => {
-      g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
-      path.forEach(([u, v], j) => (j ? g.lineTo(u * w, (1 - v) * h) : g.moveTo(u * w, (1 - v) * h)));
-      g.stroke();
-    });
-  });
-  crackTex.needsUpdate = true;
-}
-drawCracks(0);
-
-const eggMat = toon('#ffffff', { map: eggBaseTex, emissive: '#ffffff', emissiveMap: crackTex, emissiveIntensity: 1.6 });
-const egg = withOutline(new THREE.Mesh(new THREE.LatheGeometry(eggProfile, 48), eggMat), 0.035);
-egg.rotation.y = Math.PI;
+const eggTex = new THREE.TextureLoader().load('./assets/ember-egg.png');
+eggTex.colorSpace = THREE.SRGBColorSpace;
+eggTex.magFilter = THREE.NearestFilter;
+const egg = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.68, 2),
+  new THREE.MeshBasicMaterial({ map: eggTex, transparent: true, alphaTest: 0.08, toneMapped: false })
+);
 const eggPivot = new THREE.Group();
 eggPivot.add(egg);
-egg.position.y = EGG_H;
+egg.position.y = 1;
 scene.add(eggPivot);
 
-const eggLight = new THREE.PointLight('#ff8a2a', 0, 4, 1.6);
-eggLight.position.set(0, EGG_H + 0.15, 0.9);
-scene.add(eggLight);
+const aura = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowSprite('rgba(255,156,75,.65)'), transparent: true, depthWrite: false, toneMapped: false
+}));
+aura.position.set(0, 0.76, -0.15);
+aura.scale.set(2.7, 2.1, 1);
+scene.add(aura);
 
 // 부화 후 남는 아래 껍질 (테두리를 들쭉날쭉하게)
 function shellBottom() {
@@ -417,13 +362,28 @@ function loadArt() {
     const corners = [at(1, 1), at(c.width - 2, 1), at(1, c.height - 2), at(c.width - 2, c.height - 2)];
     const key = [0, 1, 2].map((k) => corners.reduce((a, i) => a + px[i + k], 0) / 4);
     if (px[corners[0] + 3] > 200) {
-      for (let i = 0; i < px.length; i += 4) {
-        const dist = Math.hypot(px[i] - key[0], px[i + 1] - key[1], px[i + 2] - key[2]);
-        if (dist < 22) px[i + 3] = 0;
-        else if (dist < 40) px[i + 3] = Math.round(255 * (dist - 22) / 18);
+      // 바깥과 연결된 배경만 지워 조끼와 몸의 어두운 무늬를 보존한다.
+      const seen = new Uint8Array(c.width * c.height);
+      const queue = [];
+      function visit(x, y) {
+        if (x < 0 || x >= c.width || y < 0 || y >= c.height) return;
+        const pixel = y * c.width + x;
+        if (seen[pixel]) return;
+        seen[pixel] = 1;
+        const i = pixel * 4;
+        if (Math.hypot(px[i] - key[0], px[i + 1] - key[1], px[i + 2] - key[2]) > 25) return;
+        px[i + 3] = 0;
+        queue.push(pixel);
+      }
+      for (let x = 0; x < c.width; x++) { visit(x, 0); visit(x, c.height - 1); }
+      for (let y = 0; y < c.height; y++) { visit(0, y); visit(c.width - 1, y); }
+      while (queue.length) {
+        const pixel = queue.pop(), x = pixel % c.width, y = Math.floor(pixel / c.width);
+        visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
       }
       g.putImageData(d, 0, 0);
     }
+    document.documentElement.style.setProperty('--ibi-portrait', `url("${c.toDataURL()}")`);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.NearestFilter;
@@ -432,8 +392,8 @@ function loadArt() {
     artMat.needsUpdate = true;
     const w = ART.height * img.width / img.height;
     artPlane.scale.set(w, ART.height, 1);
-    artPlane.position.set(0, ART.height / 2 - 0.3, -0.08);
-    artFlame.position.set((ART.flameU - 0.5) * w, ART.height * (1 - ART.flameV) - 0.3, 0.02);
+    artPlane.position.set(0, ART.height / 2 - 0.58, -0.08);
+    artFlame.position.set((ART.flameU - 0.5) * w, ART.height * (1 - ART.flameV) - 0.58, 0.02);
   };
   img.src = ART.src;
 }
@@ -447,22 +407,40 @@ if (USE_ART) {
 
 // ---------- 가방과 미확인 아이템 ----------
 const bag = new THREE.Group();
-const sack = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), toon('#7d4c2d')), 0.04);
-sack.scale.set(1, 0.92, 0.95);
-sack.position.y = 0.32;
-const neck = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.16, 16), toon('#6a3f25')), 0.05);
-neck.position.y = 0.66;
-const tie = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 20), toon('#efe2c2')), 0.1);
-tie.rotation.x = Math.PI / 2;
-tie.position.y = 0.62;
-const flap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), toon('#6a3f25')), 0.05);
-flap.position.y = 0.72;
-const patch = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.03), toon('#c9a172')), 0.08);
-patch.position.set(-0.1, 0.3, 0.31);
-patch.rotation.set(-0.1, -0.3, 0.15);
-const star = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffc04a' }));
-star.position.set(0.12, 0.38, 0.3);
-bag.add(sack, neck, tie, flap, patch, star);
+// 가방은 캔버스 시안의 24px 실루엣을 쓴다. 입구는 열 때 따로 움직인다.
+const bagTex = canvasTex(24, 24, (g) => {
+  const rect = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+  rect(9, 5, 6, 4, '#372333');
+  rect(6, 8, 12, 2, '#372333');
+  rect(4, 10, 16, 2, '#372333');
+  rect(2, 12, 20, 9, '#372333');
+  rect(4, 21, 16, 2, '#372333');
+  rect(6, 22, 12, 2, '#372333');
+  rect(6, 10, 12, 11, '#b67749');
+  rect(4, 12, 4, 8, '#d79a64');
+  rect(14, 12, 6, 9, '#955839');
+  rect(6, 20, 11, 2, '#85503b');
+  rect(9, 7, 6, 2, '#ffcf8c');
+  rect(10, 9, 4, 2, '#75453c');
+  rect(7, 14, 2, 4, '#edaf73');
+  rect(12, 13, 2, 6, '#efb66e');
+  rect(10, 15, 6, 2, '#efb66e');
+});
+function pixelSprite(texture) {
+  texture.magFilter = THREE.NearestFilter;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
+}
+const sack = pixelSprite(bagTex);
+sack.center.set(0.5, 0);
+sack.scale.setScalar(0.96);
+const flapTex = canvasTex(8, 5, (g) => {
+  g.fillStyle = '#432e39'; g.fillRect(0, 0, 8, 3); g.fillRect(1, 3, 6, 2);
+  g.fillStyle = '#b77d50'; g.fillRect(1, 1, 6, 2);
+});
+const flap = pixelSprite(flapTex);
+flap.scale.set(0.34, 0.21, 1);
+flap.position.set(0, 0.78, 0.02);
+bag.add(sack, flap);
 bag.position.set(0.88, 0, 0.55);
 bag.scale.setScalar(0);
 scene.add(bag);
@@ -470,15 +448,16 @@ const bagGlow = new THREE.PointLight('#ffc04a', 0, 2.5, 1.5);
 bagGlow.position.set(0.88, 0.95, 0.95);
 scene.add(bagGlow);
 
-const qTex = canvasTex(128, 128, (g) => {
-  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-  grd.addColorStop(0, 'rgba(255,240,180,1)'); grd.addColorStop(0.55, 'rgba(255,176,60,.9)'); grd.addColorStop(1, 'rgba(255,120,30,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-  g.fillStyle = '#5a2c10'; g.font = 'bold 64px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('?', 64, 68);
+const qTex = canvasTex(24, 28, (g) => {
+  g.fillStyle = '#32283b'; g.fillRect(3, 1, 18, 26); g.fillRect(1, 3, 22, 22);
+  g.fillStyle = '#efbc80'; g.fillRect(4, 3, 16, 22); g.fillRect(3, 4, 18, 20);
+  g.fillStyle = '#423746'; g.fillRect(5, 5, 14, 18);
+  g.fillStyle = '#ffc482';
+  g.fillRect(9, 8, 6, 2); g.fillRect(8, 10, 2, 2); g.fillRect(14, 10, 2, 4);
+  g.fillRect(12, 13, 3, 2); g.fillRect(11, 15, 2, 2); g.fillRect(11, 19, 2, 2);
 });
 const items = [0, 1, 2].map((i) => {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: qTex, transparent: true, depthWrite: false }));
+  const s = pixelSprite(qTex);
   s.scale.setScalar(0);
   s.position.copy(bag.position).add(new THREE.Vector3(0, 0.7, 0));
   scene.add(s);
@@ -500,38 +479,48 @@ const wait = (s) => tween(s, () => {});
 // ---------- UI ----------
 const $ = (id) => document.getElementById(id);
 const ui = {
-  dots: [...document.querySelectorAll('#dots li')], skip: $('skip'), hint: $('hint'),
-  dialog: $('dialog'), speaker: $('speaker'), line: $('line'), next: $('next'), more: $('more'),
-  paste: $('paste'), copy: $('copy'), copyText: $('copy-text'), inventory: $('inventory'), flash: $('flash')
+  dots: [...document.querySelectorAll('#dots li')], skip: $('skip'), meter: $('touch-meter'),
+  dialog: $('dialog'), speaker: $('speaker'), line: $('line'), tap: $('tap'), next: $('next'),
+  paste: $('paste'), copy: $('copy'), inventory: $('inventory'), flash: $('flash'),
+  title: $('title'), portrait: $('portrait'), page: $('page-number'), actions: $('actions')
 };
-
-let typing = null;
-function say(speaker, text) {
+const chapters = [
+  ['눈 속의 작은 불씨', '알 속의 목소리', '신입이 처음이지,\n해본 일이 없는 건 아니잖아.', '눈밭 위의 알'],
+  ['이비와의 첫 만남', '이비', '알을 깬 건 너야.\n빈손으로 나온 건 아니고.', '알에서 깨어난 이비'],
+  ['경험 가방 열기', '이비', '네가 해낸 일부터 하나 꺼내 보자.\n가방은 네 AI 대화 기록이야.', '눈밭 위의 이비와 경험 가방'],
+  ['나의 첫 인벤토리', '이비', '이게 다 네가 들고 온 거야.\n하나씩 감정하러 가자.', '가방에서 꺼낸 세 개의 아이템']
+];
+function setStep(n) {
+  const [title, speaker, line, sceneLabel] = chapters[n];
+  ui.title.textContent = title;
   ui.speaker.textContent = speaker;
-  ui.more.classList.remove('on');
-  clearInterval(typing);
-  return new Promise((res) => {
-    let i = 0;
-    ui.line.textContent = '';
-    typing = setInterval(() => {
-      i++;
-      ui.line.textContent = text.slice(0, i);
-      if (i >= text.length) { clearInterval(typing); typing = null; res(); }
-    }, 55 / SPEED);
-    ui.finish = () => { clearInterval(typing); typing = null; ui.line.textContent = text; res(); };
+  ui.line.textContent = line;
+  canvas.setAttribute('aria-label', sceneLabel);
+  frame.dataset.step = n;
+  ui.page.textContent = String(n + 1).padStart(2, '0');
+  ui.portrait.classList.toggle('known', n > 0);
+  ui.dots.forEach((item, i) => {
+    if (i === n) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+    item.classList.toggle('done', i < n);
   });
+  ui.meter.hidden = ui.tap.hidden = n !== 0;
+  ui.skip.hidden = n > 1;
 }
-function setStep(n) { ui.dots.forEach((d, i) => d.classList.toggle('on', i <= n)); }
-function button(label) {
+function showAction(label, action) {
   ui.next.textContent = label;
   ui.next.hidden = false;
-  return new Promise((res) => { ui.next.onclick = (e) => { e.stopPropagation(); ui.next.hidden = true; res(); }; });
+  ui.next.onclick = action;
 }
-function tapDialog() {
-  ui.more.classList.add('on');
-  return new Promise((res) => { ui.dialog.onclick = () => { ui.dialog.onclick = null; ui.more.classList.remove('on'); res(); }; });
-}
-ui.dialog.addEventListener('click', () => { if (typing && ui.finish) ui.finish(); });
+const orderText = '이 대화에서 내가 실제로 해결한 일을 찾아 포트폴리오용으로 정리해 줘. 한 경험마다 문제, 내가 한 행동, 선택한 이유, 확인한 결과, 배운 점을 써 줘. 내 발화에서 근거를 찾아 주고, 기록에 없는 내용은 추측하지 마. 실명이나 비밀값은 제외해 줘.';
+ui.copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(orderText);
+    ui.copy.textContent = '복사했어요 ✓';
+  } catch {
+    window.prompt('아래 주문서를 복사하세요.', orderText);
+  }
+});
 
 // ---------- 상태 ----------
 let phase = 'egg';
@@ -541,34 +530,36 @@ let shake = 0;
 let flicker = 1;
 let talking = 0;
 let ibiAlive = false;
-let skipped = false;
+
 
 function shakeCam(a) { shake = Math.max(shake, a); }
 
 async function tapEgg() {
   if (phase !== 'egg') return;
   crack++;
-  drawCracks(Math.min(crack, 3));
+  ui.meter.children[crack - 1].classList.add('lit');
+  ui.meter.setAttribute('aria-label', `알 두드리기 ${crack} / 3`);
+  ui.tap.setAttribute('aria-label', `알 두드리기, ${crack} / 3회 완료`);
   wobble = 1;
   shakeCam(0.05 + crack * 0.03);
   for (let i = 0; i < 10 + crack * 8; i++) {
     spawnEmber(new THREE.Vector3((rand() - 0.5) * 0.5, EGG_H + 0.2 + rand() * 0.3, 0.55),
       new THREE.Vector3((rand() - 0.5) * 1.5, 0.6 + rand() * 1.4, 0.4 + rand() * 0.8), 0.9 + rand());
   }
-  tween(0.35, (t) => { eggLight.intensity = (crack * 1.4) + 4 * (1 - t); });
-  ui.hint.textContent = crack < 3 ? `톡${'.'.repeat(crack)}  (${crack}/3)` : '';
   if (crack >= 3) { phase = 'hatching'; await hatch(); }
 }
 
 async function hatch() {
-  ui.hint.style.opacity = 0;
+  ui.tap.disabled = true;
+  ui.skip.hidden = true;
   // 터지기 직전의 떨림
-  await tween(0.7, (t) => { wobble = 0.6 + t; eggLight.intensity = 4 + t * 10; shakeCam(0.04 * t); });
+  await tween(0.7, (t) => { wobble = 0.6 + t; aura.material.opacity = 0.45 + 0.55 * t; shakeCam(0.04 * t); });
   ui.flash.style.transition = 'opacity .08s';
   ui.flash.style.opacity = 1;
   shakeCam(0.35);
   egg.visible = false;
-  eggLight.intensity = 0;
+  aura.visible = false;
+  ui.meter.hidden = true;
   bottomShell.visible = true;
   shards.forEach((s, i) => {
     s.m.visible = true;
@@ -593,37 +584,38 @@ async function hatch() {
   await wait(1.1);
   phase = 'talk';
   setStep(1);
-  ui.dialog.classList.remove('hidden');
   talking = 1;
-  await say('이비', '알을 깬 건 너야.\n빈손으로 나온 건 아니고.');
-  talking = 0;
-  await tapDialog();
-  await bagScene();
+  showAction('대화 계속하기', bagScene);
+  ui.next.focus({ preventScroll: true });
 }
 
-async function bagScene() {
+function bagScene() {
   if (phase === 'bag' || phase === 'inventory') return;
   phase = 'bag';
+  egg.visible = aura.visible = false;
+  bottomShell.visible = false;
+  shards.forEach(({ m }) => { m.visible = false; });
+  ibi.visible = ibiAlive = true;
+  ibi.scale.setScalar(1);
+  tailLight.intensity = 2.5;
   setStep(2);
-  ui.skip.hidden = true;
   tween(0.6, (t) => { bag.scale.setScalar(t); }, ease.back);
-  tween(1.0, (t) => { camLook.y = 0.85 - 0.95 * t; }, ease.inOut);
-  talking = 1;
-  await say('이비', '네가 해낸 일부터 하나 꺼내 보자.\n가방은 네 AI 대화 기록이야.');
   talking = 0;
   ui.paste.hidden = false;
-  ui.copy.onclick = () => { ui.copy.classList.add('done'); ui.copyText.textContent = '주문서 복사됨'; };
+  ui.paste.append(ui.actions);
   bagGlow.intensity = 1.5;
-  await button('가방 열기');
-  ui.paste.hidden = true;
-  await inventoryScene();
+  showAction('가방 열기', inventoryScene);
+  ui.copy.focus({ preventScroll: true });
 }
 
 async function inventoryScene() {
+  if (phase !== 'bag') return;
   phase = 'inventory';
   setStep(3);
+  ui.next.hidden = ui.paste.hidden = true;
+  ui.dialog.append(ui.actions);
   shakeCam(0.08);
-  tween(0.4, (t) => { flap.position.y = 0.72 + t * 0.25; flap.rotation.z = -t * 0.9; bagGlow.intensity = 1.5 + t * 4; });
+  tween(0.4, (t) => { flap.position.y = 0.78 + t * 0.14; flap.material.rotation = -t * 0.65; bagGlow.intensity = 1.5 + t * 4; });
   for (let i = 0; i < 3; i++) {
     await wait(0.28);
     const it = items[i];
@@ -635,34 +627,23 @@ async function inventoryScene() {
     tween(0.8, (t) => {
       it.s.position.lerpVectors(from, it.target, t);
       it.s.position.y += Math.sin(t * Math.PI) * 0.8;
-      it.s.scale.setScalar(0.62 * t);
+      it.s.scale.set(0.51 * t, 0.6 * t, 1);
     }, ease.out);
   }
   await wait(0.8);
   ui.inventory.hidden = false;
-  talking = 1;
-  await say('이비', '이게 다 네가 들고 온 거야.\n하나씩 감정하러 가자.');
-  talking = 0;
-  await button('마을로 가기');
-  ui.hint.style.opacity = 1;
-  ui.hint.textContent = '다음: 신입 마을 (준비 중)';
+  showAction('마을로 가기', () => {
+    ui.line.textContent = '신입 마을은 아직 준비 중이야. 다음 모험에서 만나!';
+    showAction('처음부터 보기', () => location.reload());
+  });
+  ui.next.focus({ preventScroll: true });
 }
 
-ui.skip.onclick = async () => {
-  if (skipped || phase === 'bag' || phase === 'inventory') return;
-  skipped = true;
-  if (phase === 'egg') {
-    phase = 'hatching';
-    egg.visible = false;
-    bottomShell.visible = true;
-    ibi.visible = true; ibiAlive = true;
-    ibi.scale.setScalar(1);
-    tailLight.intensity = 2.5;
-    ui.hint.style.opacity = 0;
-  }
-  ui.dialog.classList.remove('hidden');
-  await bagScene();
-};
+ui.skip.addEventListener('click', bagScene);
+ui.tap.addEventListener('click', tapEgg);
+ui.dialog.addEventListener('click', (event) => {
+  if (phase === 'talk' && !event.target.closest('button')) bagScene();
+});
 
 const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
 canvas.addEventListener('pointerdown', (e) => {
@@ -670,8 +651,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const r = canvas.getBoundingClientRect();
   pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(pointer, camera);
-  // 알 근처면 어디를 눌러도 인정한다
-  if (ray.intersectObject(egg, false).length || Math.abs(pointer.x) < 0.5) tapEgg();
+  if (ray.intersectObject(egg, false).length) tapEgg();
 });
 
 // ---------- 시작 ----------
@@ -680,16 +660,6 @@ frame.addEventListener('pointermove', (e) => {
   const r = frame.getBoundingClientRect();
   parallax.set(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
 });
-
-async function intro() {
-  setStep(0);
-  ui.dialog.classList.add('hidden');
-  ui.hint.textContent = '';
-  await tween(2.2, (t) => { camera.position.z = 13 - 2.8 * t; eggLight.intensity = 0.8 * t; }, ease.inOut);
-  ui.dialog.classList.remove('hidden');
-  await say('???', '신입이 처음이지,\n해본 일이 없는 건 아니잖아.');
-  ui.hint.textContent = '알을 톡톡 두드려 보세요';
-}
 
 // ---------- 루프 ----------
 const clock = new THREE.Clock();
@@ -709,11 +679,12 @@ function loop() {
 
   // 알: 숨쉬듯 흔들리고, 두드리면 크게 흔들린다
   if (egg.visible) {
+    aura.material.opacity = 0.34 + 0.09 * Math.sin(time * 2.2) + crack * 0.09;
     wobble *= Math.pow(0.04, dt);
     const idle = 0.02 + crack * 0.015;
     eggPivot.rotation.z = Math.sin(time * 2.4) * idle + Math.sin(time * 24) * wobble * 0.14;
     eggPivot.rotation.x = Math.sin(time * 1.7) * idle * 0.5;
-    if (crack > 0 && rand() < 0.04 * crack) {
+    if (rand() < 0.035 + 0.035 * crack) {
       spawnEmber(new THREE.Vector3((rand() - 0.5) * 0.4, EGG_H + 0.1 + rand() * 0.4, 0.5), new THREE.Vector3((rand() - 0.5) * 0.3, 0.4 + rand() * 0.5, 0.2), 1.6);
     }
   }
@@ -797,5 +768,5 @@ function loop() {
   requestAnimationFrame(loop);
 }
 loop();
-document.fonts?.ready.then(intro) ?? intro();
+setStep(0);
 window.__dbg = { tweens, camera, tapEgg, get phase() { return phase; } };

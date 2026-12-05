@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직무별 KOSA 교육과정</title>
+<style>
+@font-face{font-family:Galmuri;src:url('./assets/Galmuri11.woff2')}
+*{box-sizing:border-box}body{margin:0;background:#1c2c23;color:#efe8ce;font:16px/1.6 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:32px 22px}h1,h2{font:22px/1.5 Galmuri,sans-serif}h2{font-size:18px}a{color:#f0d093;text-underline-offset:4px}label{display:block}select{width:100%;padding:10px;font:inherit;background:#f1ead6;color:#27392b}section{margin-top:24px;border-top:1px solid #60715b}li{padding:5px 0}ul{padding-left:20px}footer{margin:28px 0}
+</style>
+<main><h1>직무별 KOSA 교육과정</h1>
+<label for="jobs">직무 선택</label><select id="jobs"><option value="">전체 직무</option></select>
+<div id="courses"></div>
+<footer><a href="https://www.sw.or.kr/site/sw/edu/selectEduNewList.do">KOSA 교육 공고 전체 보기 ↗</a></footer></main>
+<script type="module">
+import { careers } from './kosa-careers.js';
+const jobs = document.querySelector('#jobs');
+const courses = document.querySelector('#courses');
+for (const {job} of careers) jobs.add(new Option(job,job));
+const initial = new URLSearchParams(location.search).get('job');
+jobs.value = careers.some(career => career.job === initial) ? initial : '';
+function show() {
+  courses.replaceChildren();
+  for (const {job,courses:entries} of careers) {
+    if (jobs.value && jobs.value !== job) continue;
+    const section = document.createElement('section');
+    const title = document.createElement('h2');
+    title.textContent = job;
+    const list = document.createElement('ul');
+    for (const [name,url] of entries) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = url; link.textContent = name; row.append(link); list.append(row);
+    }
+    section.append(title,list); courses.append(section);
+  }
+}
+jobs.onchange = () => {
+  history.replaceState(null,'',location.pathname+(jobs.value?'?job='+encodeURIComponent(jobs.value):''));
+  show();
+};
+show();
+</script></html>

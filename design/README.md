@@ -6,23 +6,40 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `../web/opening/` | **실제로 플레이되는 오프닝** (Three.js). 알 두드리기 → 부화 → 가방 열기 → 인벤토리 |
+| `../web/opening/` | **실제로 플레이되는 오프닝** (Three.js). 트레이너 선택 → 알 두드리기 → 신이비와 코치에게 첫 훈련 → 경험 가방 |
 | `canvas/` | Claude 디자인 캔버스 원본 (`.dc.html`). 화면 시안 |
 | `assets/` | 이비 이미지를 잘라 둔 것 (기본, 불 뿜기 / 테두리 포함, 스프라이트용) |
 | `reference/` | 원본 이비 이미지, 오프닝 기획 대화 캡처 |
 
 ## 오프닝 실행
 
-설치할 것은 없습니다. Python만 있으면 됩니다. Three.js와 폰트는 인터넷에서 불러옵니다.
+저장소 루트에서 정적 서버를 실행합니다. 현재 오프닝은 Three.js와 글꼴, 그림을 모두 로컬 파일에서 읽습니다.
 
-    python3 -m http.server 5173 --directory web/opening
+    python village_server.py
 
-브라우저에서 http://localhost:5173 을 엽니다. 개발자 도구에서 모바일 화면 크기로 보면 됩니다.
+브라우저에서 [훈련소 오프닝](http://localhost:5173/)을 엽니다. [390 × 844 세로 맵 시안](reference/training-yard-mobile.png)을 기준으로 화면을 맞췄습니다. 검은 타이틀 화면 다음에 희망 직무에 맞춰 트레이너를 고릅니다. 이어지는 부화 장면은 통나무 안쪽의 단독 클로즈업입니다. 알이나 하단 버튼을 세 번 누르면 금이 자라고 그 모양대로 윗껍질이 들립니다. 이비와 두 줄의 대화를 나눈 후 ‘첫 훈련 가기’를 누르면 훈련소 맵이 열리고 선택한 트레이너 뒤를 신이비가 따라갑니다. 첫 답변과 붙여넣은 경험 카드는 현재 페이지를 열어 둔 동안 가방에 보관합니다.
 
-- `?speed=8` 연출을 빠르게 돌려 확인할 때
-- `?ibi=3d` 일러스트 대신 코드로 만든 3D 이비로 볼 때
+- `?speed=8`로 동작을 빠르게 확인할 수 있습니다.
+- 이전 겨울 장면은 [겨울 오프닝](http://localhost:5173/winter.html)으로 열 수 있습니다. 기존 `?ibi=3d` 링크도 겨울 장면의 3D 이비를 엽니다.
 
-캐릭터 이미지는 `web/opening/assets/ibi-idle.png` 입니다. 투명 배경 PNG로 바꿔 넣으면 그대로 쓰입니다. 배경이 단색이면 코드가 그 색을 지웁니다. 꼬리 불꽃 위치는 `main.js`의 `ART.flameU`, `ART.flameV`(이미지 안의 비율 좌표)로 맞춥니다.
+훈련소의 [배경](../web/opening/assets/training-yard.webp)에는 빈 통나무가 있습니다. 원본의 알 자리는 통나무를 비운 ImageGen 타일로 메웠습니다. [캐릭터 시트](../web/opening/assets/hatchling.png)는 원화에서 추출한 윗껍질, 얼굴, 아랫껍질을 왼쪽부터 담았습니다. [훈련소 장면 코드](../web/opening/training-yard.js)에서 세 조각의 위치와 회전을 제어합니다.
+
+### 이전 겨울 오프닝 아트
+
+[실제 플레이 화면](reference/opening-preview.jpg)에서 장면과 대화창 배치를 볼 수 있습니다. [눈 덮인 숲](../web/opening/assets/winter-clearing.jpg)과 [불씨 알](../web/opening/assets/ember-egg.png)은 내장 ImageGen으로 만들었습니다.
+
+<details>
+<summary>그림 생성에 사용한 프롬프트</summary>
+
+**겨울 숲**
+
+> Wide landscape background plate for a cozy 1990s Korean fantasy pixel RPG, pristine finely crafted 16-bit pixel art with visible immaculate square pixel clusters, cinematic widescreen composition. Moonlit snow-covered pine forest clearing, deep midnight ink blue sky with a few starry glints, layered indigo distant mountains lit in dusty lavender, tiny distant timber cottage with a single amber-lit window off to the right, snow-laden pine branches and charcoal bark frame both edges. Foreground at lower center is an EMPTY wide smooth patch of powdery blue snow with a subtle sprinkling of ochre light; a large interactive fire egg sprite will be added in code separately. Peaceful and intimate, as if discovering something just before dawn. Fine atmospheric snow and crisp woodcut-like silhouettes. Keep the middle open and walkable. Avoid bright center of sky, no people, no creatures, no eggs, no pedestals, no props in center, no writing, no UI, no border. Landscape format wide 16:9.
+
+**불씨 알**
+
+> Single item sprite for a beautiful hand-pixelled 1990s 16-bit fantasy RPG: one intact obsidian fire-salamander EGG, vertical ovoid tapered toward top plump rounded lower half. Silhouette is unmistakeably an egg. Near-black plum and dark oxblood shell, textured clumps of burgundy pentagonal scale plates and copper flecks, subtly lit with cold violet moonlight from above left. One hero feature: a big bold jagged zig-zag seam across shell middle, burning from within with yellow-white core and vermilion ember rim. Small narrow secondary ember veins branching off from seam. Clean pixel art, exquisitely hand placed chunky square pixel clusters, restricted palette, as if native resolution 64 x 76 pixels scaled up using nearest neighbor, no antialias, no smooth gradients. Side view facing camera, center full egg with minimal padding, floating isolated on fully transparent alpha background. No ground, no shadow, no nest, no external glow, no ornaments, no writing, no UI.
+
+</details>
 
 ## 캔버스 시안 (`canvas/`)
 

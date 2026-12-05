@@ -1,0 +1,18 @@
+#coach-practice {display:none}
+#mentor-note[data-mode=practice] #coach-practice {display:grid;gap:12px}
+#mentor-note[data-mode=practice] #experience-meeting {display:none}
+#mentor-note[data-mode=practice] .meeting-talk {max-height:70%;overflow:auto;overscroll-behavior:contain}
+.practice-content {display:grid;gap:8px;font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.practice-content :is(h3,h4,p,blockquote),.practice-arrival p {margin:0}
+.practice-content h3 {font-size:17px;line-height:1.5;word-break:keep-all}
+.practice-content h4,.practice-content small {font-weight:600;font-size:13px;color:#f5d899}
+.practice-content blockquote {max-height:8em;overflow:auto;padding:7px 10px;border-left:2px solid #d3bd89;background:#334535;white-space:pre-wrap}
+.practice-content form label {display:block}
+.practice-content textarea {min-height:68px;max-height:25vh;margin:4px 0 2px;border-radius:4px;font:16px/1.5 system-ui,sans-serif}
+.practice-action {min-height:40px;padding:6px 10px;border:1px solid #88997c;border-radius:4px;background:#314837;color:#fff2d2;font:inherit}
+.practice-arrival {display:grid;gap:5px;padding:8px 10px;background:#f9edcf;color:#2c4634;border-left:3px solid #c0a16a;font:14px/1.5 system-ui,sans-serif}
+.practice-arrival button {justify-self:start;color:#365239;background:transparent;border:0;text-decoration:underline;padding:4px 0;font-weight:650}
+#mentor-note[data-mode=practice] .meeting-back {min-height:40px}
+.practice-check {padding:8px 10px;border:1px solid #899879;border-radius:3px}
+.practice-check summary {cursor:pointer;font:14px/1.5 var(--pixel);color:#f0d397}
+.practice-check[open] h4 {margin-top:7px}

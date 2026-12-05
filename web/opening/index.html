@@ -1,61 +1,144 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>신이비 · 오프닝</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css">
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-</script>
+  <link rel="preload" as="image" href="./assets/egg-reactions.webp">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>이비의 경험수첩 · Experience Builder</title>
+  <script>if (new URLSearchParams(location.search).get('ibi') === '3d') location.replace('./winter.html'+location.search)</script>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./assets/hollow-closeup.jpg" as="image">
+  <link rel="preload" href="./assets/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./training-yard.css">
+  <link rel="stylesheet" href="./village-board.css">
+  <link rel="stylesheet" href="./experience-journey.css">
+  <link rel="stylesheet" href="./coach-practice.css">
+  <link rel="stylesheet" href="./card-reading.css">
+  <link rel="stylesheet" href="./coach-discovery.css">
+  <link rel="stylesheet" href="./record-workshop.css">
+  <link rel="stylesheet" href="./woodland-motion.css">
+  <link rel="stylesheet" href="./world-light.css">
 </head>
 <body>
-<main id="frame">
-  <canvas id="stage" aria-label="오프닝 장면"></canvas>
-  <div id="vignette" aria-hidden="true"></div>
-  <div id="flash" aria-hidden="true"></div>
-
-  <header id="topbar">
-    <ol id="dots" aria-label="진행 단계"><li></li><li></li><li></li><li></li></ol>
-    <button id="skip" type="button">건너뛰기</button>
-  </header>
-
-  <p id="hint" aria-live="polite"></p>
-
-  <section id="paste" aria-label="경험 가방 채우기" hidden>
-    <div class="steps">
-      <button id="copy" type="button" class="step">
-        <span class="step-no">1</span>
-        <span class="step-text" id="copy-text">주문서 복사</span>
-      </button>
-      <div class="step">
-        <span class="step-no">2</span>
-        <span class="step-text">AI 대화창에서 실행</span>
+  <main id="game" class="closeup opening-title" aria-label="이비의 경험수첩">
+    <div class="device-status" aria-hidden="true">
+      <time id="device-time"></time>
+      <span class="camera-pill"></span>
+      <span class="indicators"><i class="signal-bars"></i><i class="wifi"></i><i class="battery"></i></span>
+    </div>
+    <div class="home-area" aria-hidden="true"><i></i></div>
+    <div class="title-card" id="title-card"><div><strong>이비의 경험수첩</strong><span lang="en">Experience Builder</span></div><button id="title-start" type="button" hidden>눌러서 시작</button></div>
+        <button id="selection-sound" type="button" aria-label="배경음악과 효과음" aria-pressed="true"><span aria-hidden="true">♫</span></button>
+    <section id="trainer-select" aria-labelledby="trainer-heading" hidden>
+      <div class="trainer-panel">
+        <h2 id="trainer-heading">어떤 일을 해보고 싶어?</h2>
+        <p>지원할 공고에 맞춰, 신이비와 네 프로젝트 경험을<br>포트폴리오로 정리해 봐.</p>
+        <fieldset id="trainer-options"><legend class="sr-only">희망 직무</legend></fieldset>
+        <button type="button" class="primary" id="trainer-start">신이비 만나러 가기</button>
+        <a class="guide-link" id="new-notebook" href="?new=1" hidden>새 수첩으로 처음부터 시작하기</a>
+        <button type="button" id="resume-posting" hidden>게시판에서 이어하기</button>
+        <a class="guide-link" href="https://www.sw.or.kr/site/sw/edu/selectEduNewList.do" target="_blank" rel="noopener">KOSA 교육 공고 보기 ↗</a>
       </div>
+    </section>
+    <div id="departure" aria-hidden="true">
+      <div id="road-panorama"><div class="center-door" aria-hidden="true"><i></i><i></i></div><div id="classmates"></div><i class="road-egg"></i></div>
+      <div id="road-trainer"></div>
     </div>
-    <label for="loot">3 · AI가 정리해 준 결과 붙여넣기</label>
-    <textarea id="loot" rows="2">1. 서울 공공수영장 자유수영 안내 서비스
-- 구청마다 API 형식이 달라 파서를 따로 작성함
-- 배포 중 환경변수 누락으로 실패, 로그 보고 수정</textarea>
-  </section>
-
-  <section id="inventory" aria-label="인벤토리" hidden>
-    <span>가져온 것 <b>3</b></span>
-    <span class="sep"></span>
-    <span>감정한 것 <b>0</b></span>
-  </section>
-
-  <section id="dialog" aria-live="polite">
-    <span id="speaker">???</span>
-    <p id="line"></p>
-    <div id="actions">
-      <button id="next" type="button" hidden>다음</button>
+    <canvas id="field" aria-label="통나무 안, 낙엽 위의 작은 알을 가까이 들여다보는 장면"></canvas>
+    <div id="cut" aria-hidden="true"></div>
+    <header class="hud">
+      <div class="place"><span>프롤로그</span><h1>통나무 속 작은 알</h1></div>
+      <div class="settings">
+        <button id="my-notebook" type="button">내 수첩</button>
+        <button id="sound" type="button" aria-label="배경음악과 효과음" aria-pressed="true" title="배경음악과 효과음"><span aria-hidden="true">♫</span></button>
+        <button id="skip" type="button" hidden>건너뛰기 »</button>
+      </div>
+    </header>
+    <button id="egg-target" class="target" type="button" aria-label="통나무 안의 알 두드리기" hidden></button>
+    <div id="mentor-stations" aria-label="마을 코치와 시설">
+      <button class="landmark" id="north-gate" hidden type="button">북쪽 숲길 · 제본소</button>
+      <button class="landmark archive" id="village-archive" type="button">기록 공방</button>
+      <button class="landmark board" id="village-board" type="button" aria-label="공고 게시판">공고 게시판</button>
     </div>
-    <span id="more" aria-hidden="true">▼</span>
-  </section>
-</main>
-<script type="module" src="./main.js"></script>
+    <aside id="card-news" hidden>
+      <img src="./assets/baby-ibi.png" alt="">
+      <span id="card-news-message" role="status"></span>
+      <button type="button" id="card-news-open">수첩 열기</button>
+    </aside>
+    <dialog id="village-note" aria-labelledby="village-note-title">
+      <header class="board-head"><div><small>시작의 숲 마을</small><h2 id="village-note-title">공고 게시판</h2></div><button id="village-note-close" aria-label="마을로 돌아가기">마을로</button></header>
+      <div class="board-body">
+        <p id="village-description"></p>
+        <form id="posting-entry">
+          <div class="posting-tabs" role="group" aria-label="공고 등록 방법">
+            <button type="button" data-source="link" aria-pressed="true">링크</button>
+            <button type="button" data-source="image" aria-pressed="false">캡처</button>
+          </div>
+          <label id="posting-label">잡코리아 공고 링크 · 여러 개면 한 줄에 하나씩<textarea id="village-posting" rows="3" placeholder="https://www.jobkorea.co.kr/Recruit/GI_Read/…" required></textarea></label>
+          <label id="posting-images-label" hidden>공고 캡처<input type="file" id="posting-images" multiple accept="image/png,image/jpeg,image/webp"></label>
+          <button class="primary" id="posting-open">신이비와 공고 읽기</button>
+          <button class="quiet" type="button" id="cancel-posting" hidden>기존 공고로 돌아가기</button>
+        </form>
+        <form id="board-unlock" hidden><label>초대 코드<input type="password" autocomplete="off" id="village-code" required></label><button class="primary">게시판 열기</button></form>
+        <p id="posting-status" role="status"></p>
+        <section id="experience-import" hidden>
+          <div class="memory-guide">
+            <img id="memory-portrait" src="./assets/baby-ibi.png" alt="">
+            <div><span id="memory-speaker">신이비</span><h3 id="memory-title" tabindex="-1">어떤 경험을 꺼내 볼까?</h3></div>
+          </div>
+          <p id="prompt-intro"></p>
+          <label id="recall-coach-label" hidden>다른 관점으로 떠올리기<select id="recall-coach"></select></label>
+          <button type="button" class="primary" id="copy-experience">경험 찾기 프롬프트 복사</button>
+          <textarea id="manual-copy" aria-label="직접 복사할 프롬프트" rows="4" hidden readonly></textarea>
+          <button type="button" class="quiet" id="direct-experience">코치의 질문으로 직접 떠올리기</button>
+          <form id="experience-return" hidden>
+            <label id="experience-label" for="experience-output">AI가 정리해 준 경험</label>
+            <textarea id="experience-output" rows="5" required></textarea>
+            <button class="primary" id="import-output">경험 살펴보기</button>
+          </form>
+          <button type="button" class="quiet" id="switch-experience" hidden>AI 대화에서 가져오기</button>
+          <button type="button" class="quiet" id="back-to-cards" hidden>내 카드로 돌아가기</button>
+        </section>
+        <div id="experience-board"></div>
+        <details id="posting-result" hidden><summary>공고 다시 보기</summary><div id="posting-detail"></div><button type="button" class="quiet" id="replace-posting" hidden>다른 공고 등록</button></details>
+        <details id="board-notebook"><summary>내 수첩</summary>
+          <a href="?new=1" class="quiet">새 수첩으로 처음부터</a> <a href="./" class="quiet" id="original-notebook" hidden>원래 수첩으로</a>
+          <p id="notebook-summary"></p><button type="button" id="notebook-workshop" class="quiet" hidden>공방 위치 보기</button><div id="notebook-postings"></div>
+          <form id="notebook-login"><label>아이디<input id="notebook-user" autocomplete="username" required></label>
+          <label>시연용 비밀번호<input id="notebook-password" type="password" autocomplete="current-password" required></label>
+          <div class="posting-tabs"><button value="login">로그인</button><button value="signup">새 수첩 만들기</button></div></form>
+          <p><small>숲길과 수첩 테마 음악 · libidoobap × Suno</small></p>
+          <button type="button" id="notebook-logout" class="quiet" hidden>로그아웃</button>
+        </details>
+      </div>
+    </dialog>
+    <dialog id="mentor-note" aria-labelledby="mentor-name">
+      <div class="meeting-stage"><button type="button" id="meeting-card-arrived" hidden>✉ 카드 도착 · 공방 위치 보기</button><img id="mentor-portrait" alt=""><i id="meeting-trainer"></i><img id="meeting-ibi" alt="" src="./assets/baby-ibi.png"></div>
+      <div class="meeting-talk"><small id="mentor-place"></small><h2 id="mentor-name"></h2><p id="mentor-prompt" aria-live="polite"></p>
+      <div id="experience-meeting" hidden></div>
+      <form method="dialog"><button type="button" id="mentor-reply" class="primary"></button><button class="meeting-back">마을로</button></form></div>
+    </dialog>
+    <dialog id="arrival-mission" aria-labelledby="mission-title"><small>미션 1</small><h2 id="mission-title">공고 게시판 찾아가기</h2><p>왼쪽 숲길에 게시판이 보여! 느낌표를 따라 같이 가 보자.</p><form method="dialog"><button class="primary">출발하기</button></form>
+    </dialog>
+    <div id="marker" aria-hidden="true" hidden>톡톡</div>
+    <section id="speech" class="bubble" aria-live="polite" hidden>
+      <strong id="speaker"></strong><p id="line"></p>
+    </section>
+    <div id="village-pad" role="group" aria-label="마을 이동">
+      <button data-key="ArrowUp" aria-label="위로 이동">▲</button>
+      <button data-key="ArrowLeft" aria-label="왼쪽으로 이동">◀</button>
+      <button data-key="ArrowDown" aria-label="아래로 이동">▼</button>
+      <button data-key="ArrowRight" aria-label="오른쪽으로 이동">▶</button>
+    </div>
+    <section id="command" aria-label="현재 행동">
+      <div class="objective"><span id="objective-label">첫 만남</span><span id="progress" aria-label="알 두드리기 0 / 3"><i></i><i></i><i></i></span></div>
+      <button id="action" class="primary" type="button" disabled>숲길을 불러오는 중…</button>
+    </section>
+    <div class="sr-only" id="status" role="status"></div>
+  </main>
+  <script type="module" src="./training-yard.js"></script>
+  <script type="module" src="./world-light.js"></script>
+  <script type="module" src="./woodland-motion.js"></script>
 </body>
 </html>

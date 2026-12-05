@@ -1,6 +1,7 @@
-"""신이비 프로토타입: 공고 분석 → 경험 질문기 → 포트폴리오. 정상 흐름 위주라 예외 처리는 최소다."""
+"""신이비 프로토타입: 공고 분석 → 경험 정리 → 포트폴리오. 정상 흐름 위주라 예외 처리는 최소다."""
 import os
 
+from requests import RequestException
 import streamlit as st
 
 # 배포 환경(Streamlit Cloud)은 설정을 Secrets에 넣는다. 환경변수로 옮긴 뒤에 나머지 모듈을 불러온다.
@@ -22,7 +23,7 @@ from ui.portfolio_view import show_block, to_markdown
 st.set_page_config(page_title="신이비 경험 정리", layout="wide")
 DEMO = llm.ROOT / "data" / "demo"  # 개인 경험이 담긴 로컬 전용 시연 자료(커밋하지 않음)
 PRE_PROMPT = llm.ROOT / "data" / "pre_prompt.txt"
-STEPS = ["1. 공고 분석", "2. 경험 질문기", "3. 포트폴리오"]
+STEPS = ["1. 공고 분석", "2. 경험 정리", "3. 포트폴리오"]
 MAX_QUESTIONS = 5  # 관점 4개를 한 번씩 듣고 한 번 더 파고들 수 있는 수
 # NCS 분해 화면은 프로토타입 확인용. 해커톤 시연에서는 .env에 SHOW_NCS=off.
 SHOW_NCS = os.getenv("SHOW_NCS", "on") == "on"
@@ -108,7 +109,7 @@ if "user" not in st.session_state:
                     state.pop("question", None)  # v4의 진행 중 질문은 남겨 이어서 답할 수 있게 한다.
                 state["v"] = STATE_VERSION
             elif state.get("v") != STATE_VERSION:
-                # 카드 구조가 다른 더 이전 버전은 원문과 기본정보만 남긴다.
+                # 카드 구조가 다른 더 이전 버전은 원문과 기본 정보만 남긴다.
                 state = {k: state[k] for k in ("experience", "profile") if k in state}
                 state["v"] = STATE_VERSION
             st.session_state.user, st.session_state.data = uid, state
@@ -129,6 +130,10 @@ with st.sidebar:
 # ---------- (A) 공고 분석 ----------
 if step == STEPS[0]:
     st.header("공고 분석")
+    incoming_id = st.query_params.get("jobkorea_id", "")
+    if incoming_id.isascii() and incoming_id.isdigit() and len(incoming_id) <= 15:
+        st.session_state.job_url = f"https://www.jobkorea.co.kr/Recruit/GI_Read/{incoming_id}"
+        del st.query_params["jobkorea_id"]
     url = st.text_input("잡코리아 공고 링크", placeholder="https://www.jobkorea.co.kr/Recruit/GI_Read/...", key="job_url")
     text = st.text_area("또는 본문 붙여넣기", key="job_text", height=140)
     files = st.file_uploader("또는 본문 캡처·이미지 공고", type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
@@ -140,7 +145,11 @@ if step == STEPS[0]:
                 st.error("잡코리아 공고 링크(GI_Read/번호)만 읽을 수 있습니다.")
                 st.stop()
             with st.spinner("공고 페이지를 읽는 중"):
-                body, images = jobkorea.fetch(url)
+                try:
+                    body, images = jobkorea.fetch(url)
+                except RequestException:
+                    st.error("공고 페이지를 열 수 없습니다. 본문을 붙여넣거나 캡처를 올려 주세요.")
+                    st.stop()
             st.session_state.fetched = f"링크에서 본문 {len(body)}자, 이미지 {len(images)}장을 읽었습니다."
             if len(body) < 200 and not images:
                 st.error("본문을 읽지 못했습니다. 본문을 캡처해 이미지로 올려 주세요.")
@@ -200,21 +209,21 @@ if step == STEPS[0]:
                         st.caption("제외한 후보  \n" + "  \n".join(
                             f"· {ncs.label(x['id'])} → {x['reason']}" for x in item["rejected"][:8]))
 
-# ---------- (B) 경험 질문기 ----------
+# ---------- (B) 경험 정리 ----------
 elif step == STEPS[1]:
-    st.header("경험 질문기")
+    st.header("경험 정리")
     if not data.get("reqs") or not data.get("decomposition"):
         st.info("먼저 1. 공고 분석을 끝내 주세요.")
         st.stop()
 
-    with st.expander("사전 프롬프트 (경험이 있는 AI 세션에 붙여 넣으세요)"):
+    with st.expander("프로젝트를 진행할 때 사용한 AI 대화창에 붙여 넣을 질문"):
         st.code(PRE_PROMPT.read_text(encoding="utf-8"), language=None, wrap_lines=True)
     if not APP_CODE and st.button("시연 경험 불러오기"):
         st.session_state.exp_text = demo_text("experience.txt")
-    raw = st.text_area("추출 결과 붙여넣기 (또는 직접 입력)", key="exp_text", height=200)
-    if st.button("기본정보 읽기", type="primary", disabled=not raw):
+    raw = st.text_area("AI의 답변을 붙여 넣거나 프로젝트 경험을 직접 적어 주세요", key="exp_text", height=200)
+    if st.button("기본 정보 읽기", type="primary", disabled=not raw):
         data["experience"] = core.mask(raw)
-        with st.spinner("기본정보를 찾는 중"):
+        with st.spinner("기본 정보를 찾는 중"):
             data["profile"] = core.extract_profile(data["experience"])
         for k in [k for k in st.session_state if k.startswith("p_")]:
             del st.session_state[k]
@@ -222,7 +231,7 @@ elif step == STEPS[1]:
         save()
 
     if profile := data.get("profile"):
-        st.subheader("프로젝트 기본정보 확인")
+        st.subheader("프로젝트 기본 정보 확인")
         if not APP_CODE and (memo := demo_text("basic_info.txt")):
             st.caption(memo)
         if data.get("pending"):
@@ -234,7 +243,7 @@ elif step == STEPS[1]:
             confirm = st.form_submit_button("확인하고 카드 만들기", type="primary")
         if confirm:
             data["profile"] = values
-            with st.spinner("경험 줄기를 정리하는 중"):
+            with st.spinner("프로젝트 경험을 카드로 정리하는 중"):
                 new = core.extract_experiences(data["experience"], values)
             if new:
                 with st.spinner("공고 기준으로 점수를 매기는 중"):
@@ -317,7 +326,7 @@ elif step == STEPS[1]:
                     st.rerun()
 
         st.subheader("관점별 질문으로 경험 구체화")
-        st.caption("기획자, 선배 개발자, 수치 담당, 인사·대표가 번갈아 묻습니다. 완성 기준: 문제 상황·내 역할·원인·선택과 이유·결과 1개, 과정 2개 이상.")
+        st.caption("핀, 볼트, 메트, 링크가 공고와 경험 카드를 읽고 질문합니다. 카드를 완성하려면 문제 상황, 내 역할, 원인, 선택과 이유, 결과를 각각 한 가지 이상 적고, 직접 한 행동을 두 가지 이상 적어 주세요.")
         by_id = {c["id"]: c for c in cards}
         card = by_id[st.selectbox("카드", [cards[i]["id"] for i in order], format_func=lambda x: by_id[x]["title"])]
         for turn in card["qa"]:
@@ -386,7 +395,7 @@ elif step == STEPS[1]:
 
 # ---------- (C) 포트폴리오 ----------
 else:
-    st.header("포트폴리오 3덩어리")
+    st.header("경험 카드로 포트폴리오 만들기")
     if len(cards) < 3:
         st.info("카드가 3장 이상 필요합니다.")
         st.stop()
@@ -396,7 +405,7 @@ else:
     chosen = st.multiselect("추천 카드 3장 (바꿀 수 있습니다)", order, default=order[:3], max_selections=3,
                             format_func=lambda x: by_id[x]["title"] + ("" if not core.missing_slots(by_id[x]) else " (미완성)"))
     if st.button("포트폴리오 만들기", type="primary", disabled=len(chosen) != 3):
-        with st.spinner("세 덩어리를 만드는 중"):
+        with st.spinner("경험 카드 세 장을 포트폴리오로 정리하는 중"):
             data["blocks"] = [core.make_block(by_id[x], data["reqs"], data.get("decomposition", [])) for x in chosen]
             data["interview"] = {}
         save()
@@ -404,7 +413,7 @@ else:
         for n, b in enumerate(blocks):
             show_block(b)
             asked = data.setdefault("interview", {})
-            if st.button("이 덩어리로 면접 예상 질문 받기", key=f"iv_{n}"):
+            if st.button("이 경험에 대한 면접 예상 질문 받기", key=f"iv_{n}"):
                 with st.spinner("네 관점에서 읽는 중"):
                     asked[str(n)] = agents.interview(b, data["reqs"], data.get("decomposition", []))
                 save()

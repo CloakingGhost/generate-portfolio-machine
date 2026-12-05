@@ -1,0 +1,1332 @@
+[
+  {
+    "name": "포스코인재창조원",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://educs.posco.co.kr/home/main.do2",
+    "courses": [
+      {
+        "name": "[포스코] AI 프로덕트 오너 과정",
+        "provider": "(주)포스코인재창조원(포항)",
+        "id": "AIG20260000563403",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000563403&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020046087"
+      }
+    ]
+  },
+  {
+    "name": "삼성중공업 거제조선소",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://recruit-shi.com",
+    "courses": [
+      {
+        "name": "[삼성중공업] 스마트조선소 AI 전문가 양성과정",
+        "provider": "삼성중공업(주)거제조선소",
+        "id": "AIG20260000581143",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581143&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020057471"
+      }
+    ]
+  },
+  {
+    "name": "유클리드소프트",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://euclidsoft.co.kr",
+    "courses": [
+      {
+        "name": "[유클리드소프트]엔터프라이즈 AI 플랫폼 구축과 운영 실무를 위한 MLOps 엔지니어 양성과정",
+        "provider": "주식회사유클리드소프트",
+        "id": "AIG20260000581134",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581134&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500033904291"
+      },
+      {
+        "name": "[유클리드소프트]Agentic AI를 위한 LLMOps 엔지니어 양성과정",
+        "provider": "주식회사유클리드소프트",
+        "id": "AIG20260000581140",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581140&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500033904291"
+      }
+    ]
+  },
+  {
+    "name": "한국오라클",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://www.oracle.com/kr",
+    "courses": []
+  },
+  {
+    "name": "케이티(KT)",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.kt.com",
+    "courses": []
+  },
+  {
+    "name": "케이지아이씨티(KG ICT)",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.kgict.co.kr/it-education",
+    "courses": [
+      {
+        "name": "[KG ICT] 피지컬 AI 제조업 AX 캠퍼스",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581158",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581158&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      },
+      {
+        "name": "[KG ICT] AI 미래 배터리 캠퍼스",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581155",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581155&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      }
+    ]
+  },
+  {
+    "name": "CJ올리브네트웍스",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.cjolivenetworks.co.kr",
+    "courses": [
+      {
+        "name": "[CJ올리브네트웍스] AI Cloud Wave",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581141",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581141&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      },
+      {
+        "name": "[CJ올리브네트웍스] AI Security Wave",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581159",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581159&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      },
+      {
+        "name": "[CJ올리브네트웍스] AI SW Wave",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581162",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581162&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      }
+    ]
+  },
+  {
+    "name": "한국마이크로소프트",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://ms-academy.kr",
+    "courses": []
+  },
+  {
+    "name": "케이티클라우드",
+    "round": "4월",
+    "fields": [
+      "AI HW 엔지니어"
+    ],
+    "site": "https://ktcloud-techup.com",
+    "courses": [
+      {
+        "name": "[kt cloud] AI 데이터센터 인프라 엔지니어 양성과정",
+        "provider": "(주)케이티클라우드",
+        "id": "AIG20260000581133",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581133&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500045581284"
+      }
+    ]
+  },
+  {
+    "name": "SK플래닛",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://www.skplanet.com",
+    "courses": [
+      {
+        "name": "[SK플래닛]AI 데이터 엔지니어 과정",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000580430",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580430&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      },
+      {
+        "name": "[SK플래닛] AI 데이터 과학자 과정 ",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000579793",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000579793&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      }
+    ]
+  },
+  {
+    "name": "SK AX",
+    "round": "4월",
+    "fields": [
+      "AI 앱 개발자"
+    ],
+    "site": "https://skala.co.kr",
+    "courses": [
+      {
+        "name": "[SK AX] AI Leader Academy (SKALA)",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000580426",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580426&tracseTme=6&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      }
+    ]
+  },
+  {
+    "name": "비솔",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.visol.co.kr",
+    "courses": [
+      {
+        "name": "[비솔]현장 데이터 기반 Vision AI & 산업분야 Vertical AI 융합 전문가 양성",
+        "provider": "(주)비솔",
+        "id": "AIG20260000581146",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581146&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500047458395"
+      }
+    ]
+  },
+  {
+    "name": "메가존클라우드",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.megazone.com",
+    "courses": [
+      {
+        "name": "[메가존클라우드] 하이브리드 클라우드 기반 AI 데이터 엔지니어 양성과정",
+        "provider": "메가존클라우드 아이티평생교육원",
+        "id": "AIG20260000581153",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581153&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036151912"
+      },
+      {
+        "name": "[메가존클라우드] 하이브리드 클라우드 기반 AI 보안 엔지니어 양성과정",
+        "provider": "메가존클라우드 아이티평생교육원",
+        "id": "AIG20260000581139",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581139&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036151912"
+      },
+      {
+        "name": "[메가존클라우드] 하이브리드 클라우드 기반 AI 아키텍트 엔지니어 양성과정",
+        "provider": "메가존클라우드 아이티평생교육원",
+        "id": "AIG20260000581145",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581145&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036151912"
+      },
+      {
+        "name": "[메가존클라우드] AI 에이전트 전문 엔지니어 양성과정",
+        "provider": "메가존클라우드 아이티평생교육원",
+        "id": "AIG20260000581152",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581152&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036151912"
+      }
+    ]
+  },
+  {
+    "name": "LG전자",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://dxschool.co.kr",
+    "courses": [
+      {
+        "name": "[LG전자] LG전자 AX School - AI 엔지니어",
+        "provider": "한국표준협회",
+        "id": "AIG20260000572833",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000572833&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      },
+      {
+        "name": "[LG전자] LG전자 AX School - AI 어플리케이션 개발자",
+        "provider": "한국표준협회",
+        "id": "AIG20260000577067",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577067&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      },
+      {
+        "name": "[LG전자] LG전자 AX School - 마케팅 과정",
+        "provider": "한국표준협회",
+        "id": "AIG20260000577070",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577070&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      },
+      {
+        "name": "[LG전자] LG전자 AX School - 생산 과정",
+        "provider": "한국표준협회",
+        "id": "AIG20260000577071",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577071&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      },
+      {
+        "name": "[LG전자] LG전자 AX School - R&D 과정",
+        "provider": "한국표준협회",
+        "id": "AIG20260000577068",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577068&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      }
+    ]
+  },
+  {
+    "name": "문화방송(MBC)",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.mbc-hrd.com",
+    "courses": [
+      {
+        "name": "[MBC] AI 모델훈련 & 디지털 트윈 아카데미",
+        "provider": "(주)문화방송",
+        "id": "AIG20260000581130",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581130&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020060638"
+      }
+    ]
+  },
+  {
+    "name": "SK텔레콤",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://www.sktelecom.com/",
+    "courses": [
+      {
+        "name": "[SK텔레콤] FLY AI",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581129",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581129&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      }
+    ]
+  },
+  {
+    "name": "엔코아",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.en-core.com",
+    "courses": [
+      {
+        "name": "[엔코아] 멀티 에이전트 AI 오케스트레이션 캠프",
+        "provider": "(주)엔코아",
+        "id": "AIG20260000578396",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000578396&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500046716993"
+      },
+      {
+        "name": "[엔코아] AI Ready Data 기반 MLOps 엔지니어링 캠프",
+        "provider": "(주)엔코아",
+        "id": "AIG20260000578340",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000578340&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500046716993"
+      },
+      {
+        "name": "[엔코아] LLM 지식 그래프 기반 AI 엔지니어링 캠프",
+        "provider": "(주)엔코아",
+        "id": "AIG20260000578382",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000578382&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500046716993"
+      }
+    ]
+  },
+  {
+    "name": "엔비디아홍콩홀딩즈리미티드",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 융합가"
+    ],
+    "site": "https://www.nvidia.com/ko-kr/",
+    "courses": [
+      {
+        "name": "[엔비디아] AI코어 엔지니어 AX과정(AI에이전트+엔비디아 자격)",
+        "provider": "대한상공회의소",
+        "id": "AIG20260000581147",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581147&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037517077"
+      },
+      {
+        "name": "[엔비디아] AI 융합가 첨단산업 AX과정(로보틱스 전문가 양성)",
+        "provider": "한국전파진흥협회",
+        "id": "AIG20260000581148",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581148&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020053280"
+      }
+    ]
+  },
+  {
+    "name": "LG CNS",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.lgcns.com/kr",
+    "courses": [
+      {
+        "name": "[LG CNS] MCP 기반 Agentic AI 서비스 개발자 과정",
+        "provider": "(주)LG CNS Learning&Development담당(I)",
+        "id": "AIG20260000581135",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581135&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020021085"
+      },
+      {
+        "name": "[LG CNS] Knowledge Graph 중심 AI 데이터 엔지니어과정",
+        "provider": "(주)LG CNS Learning&Development담당(I)",
+        "id": "AIG20260000581136",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581136&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020021085"
+      }
+    ]
+  },
+  {
+    "name": "아마존웹서비시즈 코리아(AWS)",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://aws.amazon.com/ko/",
+    "courses": [
+      {
+        "name": "[AWS] AI 솔루션 아키텍트 양성과정",
+        "provider": "한국전파진흥협회",
+        "id": "AIG20260000564586",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000564586&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020053280"
+      }
+    ]
+  },
+  {
+    "name": "솔트룩스",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.saltlux.com",
+    "courses": [
+      {
+        "name": "[솔트룩스]LLM 지능형 에이전트 서비스개발 부트캠프 ",
+        "provider": "한국표준협회",
+        "id": "AIG20260000580424",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580424&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      },
+      {
+        "name": "[솔트룩스]LLM·멀티 에이전트 기반 고급 ML Engineer 부트캠프",
+        "provider": "한국표준협회",
+        "id": "AIG20260000574169",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000574169&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500020055650"
+      }
+    ]
+  },
+  {
+    "name": "경북대학교산학협력단",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://datainstitute.knu.ac.kr",
+    "courses": [
+      {
+        "name": "AI·빅데이터 전문가 양성과정(중급)",
+        "provider": "경북대학교산학협력단",
+        "id": "AIG20260000577348",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577348&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500037343589"
+      },
+      {
+        "name": "AI·빅데이터 전문가 양성과정(고급)",
+        "provider": "경북대학교산학협력단",
+        "id": "AIG20260000577320",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577320&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037343589"
+      },
+      {
+        "name": "AI 활용 어플리케이션 개발자 양성 과정",
+        "provider": "경북대학교산학협력단",
+        "id": "AIG20260000577505",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000577505&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037343589"
+      },
+      {
+        "name": "AI 기반 임베디드 시스템 개발자 양성과정(로봇/모빌리티)",
+        "provider": "경북대학교산학협력단",
+        "id": "AIG20260000579657",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000579657&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037343589"
+      }
+    ]
+  },
+  {
+    "name": "차의과학대학교",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.cha.ac.kr",
+    "courses": [],
+    "notes": [
+      [
+        "바이오헬스 특화 AI 적용·서비스화",
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19240"
+      ],
+      [
+        "바이오헬스 특화 AI 시스템·에이전트",
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19240"
+      ]
+    ]
+  },
+  {
+    "name": "동국대학교",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 융합가"
+    ],
+    "site": "https://www.dongguk.edu",
+    "courses": [
+      {
+        "name": "LLM·비전 AI 모델 엔지니어 양성과정 (파인튜닝·RAG·온디바이스 경량화)",
+        "provider": "동국대학교",
+        "id": "AIG20260000581131",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581131&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020020602"
+      },
+      {
+        "name": "피지컬 AI 기반 세미휴머노이드 엔지니어 양성 과정",
+        "provider": "동국대학교",
+        "id": "AIG20260000581127",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581127&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020020602"
+      }
+    ]
+  },
+  {
+    "name": "국립부경대학교 산학협력단",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://icms.pknu.ac.kr/kdt/9999",
+    "courses": [
+      {
+        "name": "AI 서비스 개발 및 배포 실무 과정 (MLOps)",
+        "provider": "국립부경대학교 산학협력단",
+        "id": "AIG20260000581163",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581163&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036256246"
+      },
+      {
+        "name": "에이전틱 AI(Agentic AI) 서비스 설계 및 구현 전문가 과정",
+        "provider": "국립부경대학교 산학협력단",
+        "id": "AIG20260000581210",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581210&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036256246"
+      }
+    ]
+  },
+  {
+    "name": "고려대학교 산학협력단",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "site": "https://rms.korea.ac.kr",
+    "courses": [
+      {
+        "name": "AI Agent 기반 지능형 머신러닝 엔지니어 과정",
+        "provider": "고려대학교산학협력단",
+        "id": "AIG20260000571062",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000571062&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020029939"
+      },
+      {
+        "name": "AI Agent 기반 지능형 데이터 엔지니어 과정",
+        "provider": "고려대학교산학협력단",
+        "id": "AIG20260000581209",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581209&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020029939"
+      }
+    ]
+  },
+  {
+    "name": "인하대학교",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.inha.ac.kr",
+    "courses": [],
+    "notes": [
+      [
+        "AI 기반 미래자동차 자율주행 소프트웨어 개발자 양성",
+        "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19240"
+      ]
+    ]
+  },
+  {
+    "name": "성균관대학교 산학협력단",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://ranbiz.skku.edu",
+    "courses": [
+      {
+        "name": "AI 기반 첨단 반도체 엔지니어링 전문가 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000562604",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562604&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "엔터프라이즈 생성형 AI 및 지능형 에이전트(AI Agent) 전문가 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000581157",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581157&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "AI 기반 바이오헬스케어 전문가 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000581156",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581156&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "AI 기반 게임클라이언트 개발 전문가 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000570777",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000570777&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "금융·핀테크 AI융합가(AI Converger) 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000573807",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000573807&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "피지컬 AI 구현을 위한 VLA 데이터 엔지니어링 실무 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000581128",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581128&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "AI 기반 보안 엔지니어 전문가 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000580428",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580428&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      },
+      {
+        "name": "프로젝트 기반 임베디드&온디바이스 AI 실무 양성과정",
+        "provider": "성균관대학교산학협력단",
+        "id": "AIG20260000580425",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580425&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020025371"
+      }
+    ]
+  },
+  {
+    "name": "대한상공회의소 서울기술교육센터",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.kccistc.net",
+    "courses": [
+      {
+        "name": "AI 시스템반도체 설계",
+        "provider": "대한상공회의소 서울기술교육센터",
+        "id": "AIG20260000564692",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000564692&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020051182"
+      },
+      {
+        "name": "온디바이스 AI SW개발",
+        "provider": "대한상공회의소 서울기술교육센터",
+        "id": "AIG20260000567175",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000567175&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020051182"
+      },
+      {
+        "name": "Physical AI 로봇 SW개발",
+        "provider": "대한상공회의소 서울기술교육센터",
+        "id": "AIG20260000567190",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000567190&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020051182"
+      }
+    ]
+  },
+  {
+    "name": "솔데스크",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://www.soldesk.com",
+    "courses": [
+      {
+        "name": "하이브리드 인프라 기반 AI & 클라우드 MLOps 엔지니어",
+        "provider": "(주)솔데스크",
+        "id": "AIG20260000562927",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562927&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020026366"
+      },
+      {
+        "name": "LLM & RAG 기반 AI 에이전트 서비스 개발",
+        "provider": "(주)솔데스크",
+        "id": "AIG20260000580405",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580405&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020026366"
+      },
+      {
+        "name": "LLM 기반 자율형 AI 에이전트 & SaaS 서비스 개발",
+        "provider": "(주)솔데스크",
+        "id": "AIG20260000574544",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000574544&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020026366"
+      },
+      {
+        "name": "NPU 기반 엣지 컴퓨팅 온디바이스 AI 모델링 개발",
+        "provider": "(주)솔데스크",
+        "id": "AIG20260000580422",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580422&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020026366"
+      },
+      {
+        "name": "AI 자율주행 & 디지털트윈 융합 개발자 과정",
+        "provider": "(주)솔데스크",
+        "id": "AIG20260000580421",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580421&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020026366"
+      }
+    ]
+  },
+  {
+    "name": "이젠아카데미DX교육센터",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://www.ezenac.co.kr/index.asp",
+    "courses": [
+      {
+        "name": "첨단AX 반도체장비 카티아설계·해석 AI 캠프",
+        "provider": "이젠아카데미DX교육센터",
+        "id": "AIG20260000580400",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580400&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020017427"
+      },
+      {
+        "name": "첨단AX 반도체장비 디지털트윈·카티아 AI캠프",
+        "provider": "이젠아카데미DX교육센터",
+        "id": "AIG20260000580420",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580420&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020017427"
+      }
+    ]
+  },
+  {
+    "name": "구디아카데미",
+    "round": "4월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "site": "https://gudi.kr",
+    "courses": [
+      {
+        "name": "Physical AI 활용 반도체장비 설계 및 앤시스(Ansys) CAE 해석 엔지니어링 스쿨",
+        "provider": "구디아카데미",
+        "id": "AIG20260000581204",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581204&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020028075"
+      },
+      {
+        "name": "NHN CLOUD 활용 AI 팩토리 구현을 위한 GPU 가속 MLOps 스쿨",
+        "provider": "구디아카데미",
+        "id": "AIG20260000581202",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581202&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020028075"
+      },
+      {
+        "name": "한화로보틱스 HCR-3A 활용 로봇(Physical AI) 테크 스쿨",
+        "provider": "구디아카데미",
+        "id": "AIG20260000581207",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581207&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020028075"
+      },
+      {
+        "name": "Physical AI 활용 반도체패키지 설계 및 앤시스(Ansys) CAE 해석 엔지니어링 스쿨",
+        "provider": "구디아카데미",
+        "id": "AIG20260000581208",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581208&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020028075"
+      }
+    ]
+  },
+  {
+    "name": "우리인재개발원",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.wooriac.co.kr",
+    "courses": [
+      {
+        "name": "RAG·LLM·BPM 기반 로우코드 AI 어플리케이션 개발자 양성과정",
+        "provider": "(주)우리인재개발원",
+        "id": "AIG20260000566386",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000566386&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020044601"
+      },
+      {
+        "name": "Computer Vision 기반 헬스케어 AI 서비스 머신러닝 엔지니어 양성과정",
+        "provider": "(주)우리인재개발원",
+        "id": "AIG20260000562256",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562256&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020044601"
+      }
+    ]
+  },
+  {
+    "name": "스마트인재개발원",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://smhrd.or.kr",
+    "courses": [
+      {
+        "name": "헬스케어 AX 서비스 개발 과정",
+        "provider": "스마트인재원",
+        "id": "AIG20260000562976",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562976&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500020018488"
+      },
+      {
+        "name": "지역산업연계 데이터 분석과정",
+        "provider": "스마트인재원",
+        "id": "AIG20260000562984",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562984&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020018488"
+      },
+      {
+        "name": "AI 에이전트 풀스택 엔지니어 과정",
+        "provider": "스마트인재원",
+        "id": "AIG20260000562962",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562962&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020018488"
+      },
+      {
+        "name": "피지컬 AI 융합 전문가 과정",
+        "provider": "스마트인재원",
+        "id": "AIG20260000562937",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562937&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020018488"
+      }
+    ]
+  },
+  {
+    "name": "미래융합교육원",
+    "round": "4월",
+    "fields": [
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://mcea.co.kr",
+    "courses": [
+      {
+        "name": "건양대학교병원 바이오메디컬 인공지능",
+        "provider": "미래융합교육원",
+        "id": "AIG20260000580423",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580423&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036075789"
+      },
+      {
+        "name": "로보테크 AI 자율주행 로봇 개발자 과정",
+        "provider": "미래융합교육원",
+        "id": "AIG20260000566958",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000566958&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036075789"
+      },
+      {
+        "name": "커스텀 LLM·RAG 기반 AI 어플리케이션 개발자 과정",
+        "provider": "미래융합교육원",
+        "id": "AIG20260000579888",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000579888&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500036075789"
+      }
+    ]
+  },
+  {
+    "name": "에이콘아카데미 홍대학원",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.acorncampus.co.kr",
+    "courses": [
+      {
+        "name": "국방·첨단산업 AI 솔루션 머신러닝 엔지니어 양성과정",
+        "provider": "에이콘아카데미 홍대학원",
+        "id": "AIG20260000562948",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562948&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020038200"
+      },
+      {
+        "name": "산업연계형 생성형·엣지AI 서비스 개발자 (LLM·RAG·에이전트)",
+        "provider": "에이콘아카데미 홍대학원",
+        "id": "AIG20260000562705",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562705&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020038200"
+      }
+    ]
+  },
+  {
+    "name": "경북산업직업전문학교",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 융합가"
+    ],
+    "site": "http://www.kb.or.kr",
+    "courses": [
+      {
+        "name": "Vision을 활용한 공정 자율주행 첨단로봇 개발 전문인력양성",
+        "provider": "경북산업직업전문학교",
+        "id": "AIG20260000568364",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000568364&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020019775"
+      },
+      {
+        "name": "자율 제조 공정 개발을 위한 RAG 모델  전문인력 양성",
+        "provider": "경북산업직업전문학교",
+        "id": "AIG20260000567295",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000567295&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020019775"
+      }
+    ]
+  },
+  {
+    "name": "중소기업기술혁신협회 충북지회",
+    "round": "4월",
+    "fields": [
+      "AI 앱 개발자"
+    ],
+    "site": "https://www.cbinnobiz.or.kr/document/main_biz",
+    "courses": [
+      {
+        "name": "로봇비전 Edge AI어플리케이션 개발자 양성 과정",
+        "provider": "사단법인중소기업기술혁신협회충북지회",
+        "id": "AIG20260000581203",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581203&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500042687340"
+      }
+    ]
+  },
+  {
+    "name": "팀스파르타",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://spartaclub.kr",
+    "courses": [
+      {
+        "name": "KANT Private LLM Infra Engineer 양성과정",
+        "provider": "팀스파르타주식회사",
+        "id": "AIG20260000580149",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580149&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039286716"
+      },
+      {
+        "name": "KANT Physical AI Robotics Engineer 양성과정",
+        "provider": "팀스파르타주식회사",
+        "id": "AIG20260000580210",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580210&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039286716"
+      },
+      {
+        "name": "KANT Full-stack AX Agent Engineer 양성과정",
+        "provider": "팀스파르타주식회사",
+        "id": "AIG20260000580045",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580045&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039286716"
+      },
+      {
+        "name": "KANT Data Scientist 양성과정",
+        "provider": "팀스파르타주식회사",
+        "id": "AIG20260000579694",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000579694&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039286716"
+      },
+      {
+        "name": "KANT UX/UI Engineer 양성과정",
+        "provider": "팀스파르타주식회사",
+        "id": "AIG20260000581201",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581201&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039286716"
+      }
+    ]
+  },
+  {
+    "name": "멀티캠퍼스",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://m.multicampus.com/",
+    "courses": [
+      {
+        "name": "지능형 모빌리티 엔지니어 트랙",
+        "provider": "멀티캠퍼스",
+        "id": "AIG20260000564474",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000564474&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020039927"
+      },
+      {
+        "name": "AI 프로덕트 매니저 트랙",
+        "provider": "멀티캠퍼스",
+        "id": "AIG20260000564118",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000564118&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020039927"
+      },
+      {
+        "name": "AI 데이터 분석 트랙",
+        "provider": "멀티캠퍼스",
+        "id": "AIG20260000566395",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000566395&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020039927"
+      },
+      {
+        "name": "AI 에이전트 엔지니어 트랙",
+        "provider": "멀티캠퍼스",
+        "id": "AIG20260000563052",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000563052&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020039927"
+      },
+      {
+        "name": "AI 엔지니어 트랙",
+        "provider": "멀티캠퍼스",
+        "id": "AIG20260000563960",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000563960&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500020039927"
+      }
+    ]
+  },
+  {
+    "name": "구름",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://edu.goorm.io",
+    "courses": [
+      {
+        "name": "AI 인프라 운영 및 설계 엔지니어 과정",
+        "provider": "주식회사구름",
+        "id": "AIG20260000581142",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581142&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039727504"
+      },
+      {
+        "name": "AX 서비스 풀스택 빌더 과정",
+        "provider": "주식회사구름",
+        "id": "AIG20260000581137",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581137&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039727504"
+      },
+      {
+        "name": "AI 네이티브 보안 엔지니어 과정",
+        "provider": "주식회사구름",
+        "id": "AIG20260000581150",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581150&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039727504"
+      },
+      {
+        "name": "AI 네이티브 데이터 모델 설계 및 운영 엔지니어 과정",
+        "provider": "주식회사구름",
+        "id": "AIG20260000581151",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581151&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500039727504"
+      }
+    ]
+  },
+  {
+    "name": "엘리스그룹",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "site": "https://elice.io/ko",
+    "courses": [
+      {
+        "name": "AI 코어 엔지니어 과정 I : 4대 산업의 실제 데이터로 비즈니스 문제를 해결하는 AI·데이터 모델링 과정",
+        "provider": "(주)엘리스그룹",
+        "id": "AIG20260000562817",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562817&tracseTme=2&crseTracseSe=C0061&trainstCstmrId=500038398274"
+      },
+      {
+        "name": "AI 프로덕트 개발 트랙",
+        "provider": "(주)엘리스그룹",
+        "id": "AIG20260000562840",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562840&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500038398274"
+      },
+      {
+        "name": "AI 코어 엔지니어 과정 II(산업 AX 프로젝트를 위한 비정형·원천 데이터 기반 모델 엔지니어링 & MLOps 과정)",
+        "provider": "(주)엘리스그룹",
+        "id": "AIG20260000562832",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000562832&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500038398274"
+      }
+    ]
+  },
+  {
+    "name": "모두의연구소",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://modulabs.co.kr",
+    "courses": [
+      {
+        "name": "AI 데이터 분석 인텔리전스 전문가과정",
+        "provider": "(주)모두의연구소",
+        "id": "AIG20260000580427",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580427&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037143258"
+      },
+      {
+        "name": "AI 에이전트 서비스 개발자 과정",
+        "provider": "(주)모두의연구소",
+        "id": "AIG20260000580431",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000580431&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037143258"
+      },
+      {
+        "name": "On-Premises LLM 엔지니어 전문가 양성과정",
+        "provider": "(주)모두의연구소",
+        "id": "AIG20260000581161",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000581161&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500037143258"
+      }
+    ]
+  },
+  {
+    "name": "현대경제연구원 인재개발원",
+    "round": "4월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "site": "https://www.hri.co.kr",
+    "courses": [
+      {
+        "name": "HYUNDAI AI Insight Campus_온 디바이스 AI",
+        "provider": "현대경제연구원 인재개발원",
+        "id": "AIG20260000565946",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000565946&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020058127"
+      },
+      {
+        "name": "HYUNDAI AI Insight Campus_AI 서비스 개발",
+        "provider": "현대경제연구원 인재개발원",
+        "id": "AIG20260000566063",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000566063&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020058127"
+      },
+      {
+        "name": "HYUNDAI AI Insight Campus_AI 엔지니어",
+        "provider": "현대경제연구원 인재개발원",
+        "id": "AIG20260000565860",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000565860&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020058127"
+      },
+      {
+        "name": "HYUNDAI AI Insight Campus_AI 데이터 분석",
+        "provider": "현대경제연구원 인재개발원",
+        "id": "AIG20260000565330",
+        "link": "https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=AIG20260000565330&tracseTme=1&crseTracseSe=C0061&trainstCstmrId=500020058127"
+      }
+    ]
+  },
+  {
+    "name": "SK인텔릭스",
+    "round": "11월",
+    "fields": [
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "네패스",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "딥엑스",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "스마트뱅크",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "courses": []
+  },
+  {
+    "name": "시스원",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "업스테이지",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "에티버스",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "원티드랩",
+    "round": "11월",
+    "fields": [
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "케이티(KT)",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "courses": []
+  },
+  {
+    "name": "한컴이노스트림",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가",
+      "AI HW 엔지니어"
+    ],
+    "courses": []
+  },
+  {
+    "name": "SBS에이앤티",
+    "round": "11월",
+    "fields": [
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "이스트소프트",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "티쓰리큐",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": [],
+    "notes": [
+      [
+        "모빌리티 AX 융합 분야 (컨소시엄 참여사 발표)",
+        "https://www.newswire.co.kr/newsRead.php?no=1046898"
+      ]
+    ]
+  },
+  {
+    "name": "삼성전자",
+    "round": "11월",
+    "fields": [
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "가톨릭관동대학교",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": [],
+    "notes": [
+      [
+        "피지컬 AI 기반 자율관제 및 보안 융합 과정",
+        "https://dhnews.co.kr/news/view/1065589938331684?dt=m"
+      ]
+    ]
+  },
+  {
+    "name": "동국대학교 바이오메디캠퍼스",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "을지대학교 산학협력단",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "그렙",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "그린컴퓨터아트학원",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어"
+    ],
+    "courses": []
+  },
+  {
+    "name": "넥스트러너스 평생교육시설",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "코드잇",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자",
+      "AI 융합가"
+    ],
+    "courses": []
+  },
+  {
+    "name": "하이미디어아카데미",
+    "round": "11월",
+    "fields": [
+      "AI 엔지니어",
+      "AI 앱 개발자"
+    ],
+    "courses": []
+  },
+  {
+    "name": "대한상공회의소 광주인력개발원",
+    "round": "11월",
+    "fields": [
+      "AI 융합가"
+    ],
+    "courses": []
+  }
+]

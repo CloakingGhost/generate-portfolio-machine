@@ -1,0 +1,115 @@
+.reading-profile,
+.card-reading {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.reading-profile > .journey-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.reading-profile h3,
+.card-reading .reading-title {
+  scroll-margin-top: 80px;
+}
+.reading-profile .journey-details {
+  margin: 0;
+  border-color: #c9b791;
+}
+.reading-profile .journey-details[open] {
+  display: grid;
+  gap: 5px;
+}
+.reading-profile .journey-details summary {
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.board-body .reading-profile :is(input,select) {
+  margin: 0;
+  padding: 8px 10px;
+  min-height: 44px;
+}
+.board-body .reading-profile .primary { margin: 0; }
+.reading-profile .reading-error {
+  color: #763a26;
+  padding: 8px 10px;
+  border-left: 3px solid #a1573a;
+  background: #f5dfc5;
+}
+.card-reading { gap: 16px; }
+.reading-process { display: grid; gap: 6px; }
+.reading-process .reading-title { font-size: clamp(16px,4.5vw,20px); line-height: 1.5; }
+.card-reading .reading-status,
+.card-reading .reading-aside {
+  margin: 0;
+  font: 14px/1.55 system-ui,sans-serif;
+  color: #554632;
+}
+.reading-progress {
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: #dbc7a0;
+  accent-color: #4d684d;
+}
+.reading-progress::-webkit-progress-bar { background: #dbc7a0; }
+.reading-progress::-webkit-progress-value { background: #4d684d; }
+.reading-progress::-moz-progress-bar { background: #4d684d; }
+.reading-progress:indeterminate {
+  background: repeating-linear-gradient(120deg,#c6b18a 0 4px,#e2cfac 4px 8px);
+}
+.reading-progress:indeterminate::-webkit-progress-bar { background: transparent; }
+.reading-journal {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid #bdab89;
+}
+.reading-journal h4 { font-size: 15px; margin: 0; }
+.reading-switches {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 4px;
+}
+.reading-switches button {
+  padding: 5px 2px;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: keep-all;
+  background: #f7e8c9;
+  color: #58442b;
+  border: 1px solid #baa079;
+  border-radius: 4px;
+}
+.reading-switches button[aria-pressed=true] { background: #354e3e; border-color: #354e3e; color: #fff2d5; }
+.reading-switches button:focus-visible { outline: 2px solid #6f4d23; outline-offset: 2px; }
+.reading-dialogue {
+  display: grid;
+  grid-template-columns: clamp(60px,18vw,82px) minmax(0,1fr);
+  overflow: hidden;
+  border: 1px solid #beab86;
+  border-radius: 5px;
+  background: #fff7e1;
+}
+.reading-portrait-well {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-height: 108px;
+  padding: 5px;
+  background-size: cover;
+  background-position: center 62%;
+}
+.reading-portrait { max-width: 100%; height: 88px; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
+.reading-speech { display: grid; align-content: center; gap: 5px; padding: 10px; min-width: 0; }
+.reading-speech strong { font-size: 13px; }
+.reading-speech p { font: 14px/1.6 system-ui,sans-serif; }
+.reading-aside { padding-left: 10px; border-left: 2px solid #9d8256; }

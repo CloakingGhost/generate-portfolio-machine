@@ -25,10 +25,10 @@ def show_block(block):
                 col.markdown(f"- {item}")
 
 
-def to_markdown(blocks):
-    out = []
+def to_markdown(blocks, *, sections=(("원인", "causes"), ("과정", "process"), ("결과", "results")), title=None):
+    out = [f"# {title}\n"] if title else []
     for b in blocks:
         out.append(f"## {b['title']}\n\n```mermaid\n{b['visual']['code']}\n```\n")
-        for label, key in [("원인", "causes"), ("과정", "process"), ("결과", "results")]:
+        for label, key in sections:
             out.append(f"### {label}\n" + "\n".join(f"- {x}" for x in b[key]) + "\n")
     return "\n".join(out)

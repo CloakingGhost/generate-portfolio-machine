@@ -47,6 +47,10 @@ class Profile(BaseModel):  # L3
     role: str | None
 
 
+class HandoffProfile(Profile):
+    safe_to_copy: bool
+
+
 class Experience(BaseModel):  # L4: 경험 줄기 하나
     title: str
     problem: list[str]

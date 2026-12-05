@@ -6,7 +6,7 @@ LLM이 만들고, 코드가 검사하고(번호·인용·숫자 대조, 완성 �
 import json
 import re
 import uuid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import agents
 import llm
@@ -205,14 +205,98 @@ def link_flags(item):
 
 
 # ---------- (B) 경험 질문기 ----------
-def extract_profile(experience):
+def extract_profile(experience, review_handoff=False):
     system = """너의 일: 경험 원문에서 프로젝트 기본정보를 뽑는다.
 원문에 없는 값, "기록 없음", "No records"는 null. 추정이라고 표시된 내용은 값으로 쓰지 않는다. mode는 solo 또는 team.
 role에는 사용자가 직접 했거나 설계·승인한 일만 요약한다. 기간은 YYYY.MM이며 날짜를 짐작하지 않는다."""
-    return llm.call("L3", system, f"[경험 원문]\n{experience}", schemas.Profile)
+    user = f"[경험 원문]\n{experience}"
+    if review_handoff:
+        system += """\n원문을 그대로 카드에 담아도 되는지 모든 경험의 항목과 제목을 함께 검토한다.
+safe_to_copy는 다음 조건이 모두 맞을 때만 true. 잘 모르겠으면 false.
+- 실명, 연락처, 계정 ID, 키·비밀번호, 비공개 주소·내부 정보가 남아 있지 않다.
+- 한 경험은 한 문제와 이어진 행동이다. 사용자가 직접 한 일과 AI나 팀원이 대신 한 일이 구분되었다.
+- 직접 하지 않은 일·짐작한 결과·회고를 실제 행동이나 성과 칸에 담지 않았다.
+- 양식 설명이나 지시문이 내용에 들어 있지 않고 각 항목을 짧은 원문 그대로 기록할 수 있다."""
+        return llm.call("village_L3_handoff", system, user, schemas.HandoffProfile)
+    return llm.call("L3", system, user, schemas.Profile)
 
 
-def extract_experiences(experience, profile):
+# The first handoff prompt already asks for these exact fields, in order.
+# Only skip L4 when every episode unambiguously follows that contract.
+HANDOFF_FIELDS = {
+    "문제 상황": "problem", "내 역할": "role", "원인": "causes", "과정": "actions",
+    "선택과 이유": "decisions", "결과·확인": "results", "일하는 방식": "collab",
+    "배운 점": "lessons", "AI가 한 일": "ai_delegated", "근거 발화": "source_quotes",
+    "이어지는 경험": "related",
+}
+EPISODE_HEADING = re.compile(r"^###[ \t]+경험[ \t]*(\d+)[ \t]*[:：][ \t]*(.+?)[ \t]*$", re.M)
+HANDOFF_FIELD = re.compile(r"^[-*][ \t]+(?:\*\*)?(" + "|".join(HANDOFF_FIELDS) + r")(?:\*\*)?[ \t]*[:：](?:\*\*)?[ \t]*")
+EMPTY_FIELD = re.compile(r"[(\[ ]*(?:기록\s*없음|없음|모름|미기록|해당\s*없음)[)\] .]*", re.I)
+
+
+def handoff_cards(text):
+    headings = list(EPISODE_HEADING.finditer(text))
+    if not 1 <= len(headings) <= 7 or text.count("### 경험") != len(headings):
+        return None
+    # The model also reviews names and attribution at the profile step.
+    # Explicit personal identifiers should always take the regular redaction path.
+    if re.search(r"(?<!\d)(?:01[016789][- .]?\d{3,4}[- .]?\d{4}|\d{6}[- ]?[1-8]\d{6})(?!\d)", text):
+        return None
+    preamble = text[:headings[0].start()].strip()
+    if preamble:
+        lines = [line.strip() for line in preamble.splitlines() if line.strip()]
+        profile_line = r"[-*] (?:\*\*)?(소속|프로젝트 주제|개인 또는 팀|팀 인원|기간(?:\([^)]*\))?|내 담당)(?:\*\*)?[:：]"
+        if lines[0] != "### 프로젝트 기본정보" or any(not re.match(profile_line, line) for line in lines[1:]):
+            return None
+    cards = []
+    for i, heading in enumerate(headings):
+        title = heading[2].strip(" *")
+        if int(heading[1]) != i+1 or not title or len(title) > 80:
+            return None
+        fields = {}
+        key = None
+        end = headings[i+1].start() if i+1 < len(headings) else len(text)
+        for raw in text[heading.end():end].splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            label = HANDOFF_FIELD.match(line)
+            if label:
+                key = HANDOFF_FIELDS[label[1]]
+                if key in fields:
+                    return None
+                fields[key] = []
+                line = line[label.end():].strip()
+            elif not key or re.match(r"^(?:#|```|[-*]\s+[^:：]{1,25}[:：])", line):
+                return None
+            line = re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", line).strip()
+            if line and not EMPTY_FIELD.fullmatch(line):
+                fields[key].append(line)
+        if list(fields) != list(HANDOFF_FIELDS.values()):
+            return None
+        related = " ".join(fields.pop("related"))
+        if related and not re.fullmatch(r"(?:경험|번|및|[0-9 ,·/])+[.]?", related):
+            return None
+        quotes = fields.pop("source_quotes")
+        if any(len(lines) > 4 or any(len(line) > 200 for line in lines) for lines in fields.values()):
+            return None
+        if not fields["problem"] or not fields["actions"]:
+            return None
+        # User quotes sometimes include a date outside the quotes. Keep only
+        # the literal quoted passage. Ambiguous quote formats go through L4.
+        source_quotes = []
+        for line in quotes:
+            pieces = re.findall(r'"([^"\n]+)"|“([^”\n]+)”', line)
+            if not pieces:
+                return None
+            source_quotes.extend(a or b for a, b in pieces)
+        if not 2 <= len(source_quotes) <= 4:
+            return None
+        cards.append(dict(fields, title=title, source_quotes=source_quotes))
+    return cards
+
+
+def extract_experiences(experience, profile, reviewed_cards=None):
     """원문을 경험 줄기 단위 카드로 만든다. 아직 점수는 없다."""
     system = f"""너의 일: 경험 원문을 '경험 줄기' 단위로 정리한다. 줄기 하나는 [문제 상황 → 원인 → 내 행동 → 결과]가 이어지는 한 가지 일이다.
 - 원문에 "### 경험" 제목이 있으면 제목 하나가 줄기 하나다. 번호 항목만 있으면 여러 항목에 흩어진 같은 일을 하나로 모은다.
@@ -230,7 +314,9 @@ def extract_experiences(experience, profile):
 {PLAIN}
 {GAEJOSIK}"""
     user = f"[프로젝트 기본정보]\n{json.dumps(profile, ensure_ascii=False)}\n\n[경험 원문]\n{experience}"
-    cards = llm.call("L4", system, user, schemas.Experiences, model=llm.LARGE)["experiences"]
+    cards = reviewed_cards
+    if cards is None:
+        cards = llm.call("L4", system, user, schemas.Experiences, model=llm.LARGE)["experiences"]
     for c in cards:
         c["source_quotes"] = [q for q in c["source_quotes"] if _norm(q) in _norm(experience)]
         split_ai(c)
@@ -270,7 +356,7 @@ def thinking_score(items):
     return round(sum(agents.WEIGHTS[t["criterion"]] * t["level"] / 2 for t in items))
 
 
-def score_cards(cards, reqs, decomposition):
+def score_cards(cards, reqs, decomposition, on_scored=None):
     """경험을 두 가지로 본다: 공고 요건에 맞는가(요건별 0~3), 어떤 생각으로 했는가(가중치 0~100)."""
     by_req = {x["req_id"]: x for x in decomposition}
     scored = [r for r in reqs if by_req.get(r["id"], {}).get("type") != "지원조건"]
@@ -314,7 +400,12 @@ quote는 level이 1 이상이면 카드의 한 줄 그대로(여러 줄을 잇�
 
     # 여러 장을 한 번에 채점시키면 작은 모델이 대부분을 빼먹는다. 한 장씩 동시에 부른다.
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(one, cards))
+        pending = {pool.submit(one, card): i for i, card in enumerate(cards)}
+        results = [None] * len(cards)
+        for done, future in enumerate(as_completed(pending), 1):
+            results[pending[future]] = future.result()
+            if on_scored:
+                on_scored(done, len(cards))
     req_ids = {r["id"] for r in scored}
     for c, result in zip(cards, results):
         every, own = _evidence(c)

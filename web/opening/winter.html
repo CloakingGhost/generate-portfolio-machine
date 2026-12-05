@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131e">
+  <title>이비의 모험일지 · 프롤로그</title>
+  <link rel="icon" href="./assets/ember-egg.png">
+  <link rel="preload" href="./assets/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/winter-clearing.jpg" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./world-light.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="flame" aria-hidden="true"></span>이비의 모험일지</div>
+      <div class="chapter-indicator"><span class="book-icon" aria-hidden="true"></span>프롤로그</div>
+    </div>
+  </header>
+  <main class="journal">
+    <div class="chapter-heading">
+      <div>
+        <div class="eyebrow" lang="en"><span class="rule" aria-hidden="true"></span>PROLOGUE</div>
+        <h1 id="title">눈 속의 작은 불씨</h1>
+      </div>
+      <button id="skip" class="skip" type="button">오프닝 건너뛰기 <span aria-hidden="true">»</span></button>
+    </div>
+
+    <article class="game-window" aria-labelledby="title">
+      <div id="frame" class="world">
+        <canvas id="stage" aria-label="눈밭 위의 알"></canvas>
+        <div class="location"><span class="pin" aria-hidden="true"></span>신입 마을 외곽</div>
+        <div id="touch-meter" role="status" aria-label="알 두드리기 0 / 3"><i></i><i></i><i></i></div>
+        <div id="flash" aria-hidden="true"></div>
+        <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      </div>
+
+      <section id="dialog" aria-label="대화와 행동">
+        <div class="speech">
+          <div id="portrait" aria-hidden="true"><span>?</span></div>
+          <div class="message"><span id="speaker">알 속의 목소리</span><p id="line" aria-live="polite">신입이 처음이지,<br>해본 일이 없는 건 아니잖아.</p></div>
+        </div>
+        <div id="actions">
+          <button id="tap" class="primary" type="button">알 두드리기</button>
+          <button id="next" class="primary" type="button" hidden>다음</button>
+        </div>
+      </section>
+      <section id="paste" aria-label="경험 가방 채우기" hidden>
+        <ol class="steps">
+          <li><button id="copy" type="button">주문서 복사</button></li>
+          <li>AI 대화창에 붙여넣고 실행</li>
+          <li><label for="loot">결과를 아래 가방에 담기</label></li>
+        </ol>
+        <textarea id="loot" rows="3" spellcheck="false">1. 서울 공공수영장 자유수영 안내 서비스
+- 구청마다 API 형식이 달라 파서를 따로 작성함
+- 배포 중 환경변수 누락으로 실패, 로그 보고 수정</textarea>
+      </section>
+      <section id="inventory" aria-label="인벤토리" hidden>
+        <span>가져온 것 <b>3</b></span><span>감정한 것 <b>0</b></span>
+      </section>
+    </article>
+    <footer class="journey">
+      <span class="journey-label">여정 기록</span>
+      <ol id="dots" aria-label="오프닝 진행 단계">
+        <li aria-current="step">알 발견</li><li>부화</li><li>경험 가방</li><li>인벤토리</li>
+      </ol>
+      <span class="folio" aria-hidden="true"><b id="page-number">01</b> / 04</span>
+    </footer>
+  </main>
+  <script type="module" src="./world-light.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

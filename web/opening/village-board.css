@@ -1,0 +1,86 @@
+#village-note {
+  width: min(calc(100vw - 16px), max(312px, 44.5svh), 390px);
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom), calc((100svh - min(100svh, 216.4vw)) / 2 + 3svh));
+  margin: 0 auto;
+  padding: 0;
+  max-height: min(86svh, 91dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 68px;
+  border: 1px solid #b49a67;
+  border-radius: 10px 10px 5px 5px;
+  background: #faf3e2;
+  color: #353428;
+  box-shadow: 0 0 0 2px #29372bd9, 0 12px 46px #07160f94;
+  color-scheme: light;
+  font: 15px/1.6 system-ui, sans-serif;
+}
+#village-note::backdrop { background: #13221bb3; }
+.board-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 17px 11px;
+  border-bottom: 2px solid #ae905a;
+  color: #fff0cf;
+  background: linear-gradient(90deg,#263e2df5 6%,#253d2ee0 47%,#22392966 100%), url('./assets/forest-village.webp') center 56%/cover;
+}
+.board-head small { display: block; color: #e5c992; font: 11px/1.6 var(--pixel); }
+#village-note .board-head h2 { margin: 2px 0 0; font: 19px/1.25 var(--pixel); }
+#village-note-close { margin: 0; min-height: 40px; padding: 4px 8px; font: 13px var(--pixel); color: #fff1d0; background: #22382ddf; border: 1px solid #a4a582; border-radius: 4px; }
+.board-body { padding: 15px 18px 12px; overflow-wrap: anywhere; }
+.board-body p { margin: 0 0 12px; word-break: keep-all; }
+.board-body label { font-size: 14px; }
+.board-body form label { display: block; }
+.board-body .current-posting { padding-bottom: 9px; margin-bottom: 14px; border-bottom: 1px solid #d8caad; font-size: 13px; font-weight: 600; color: #51624c; }
+.board-body input:not([type=checkbox]), .board-body textarea, #recall-coach {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 10px; margin: 5px 0 10px;
+  background: #fffcf4; border: 1px solid #a49b7c; border-radius: 5px;
+  color: #302e23; font: 16px/1.5 system-ui, sans-serif;
+}
+.board-body :is(input,textarea,select,summary,button):focus-visible { outline: 3px solid #7c5325; outline-offset: 2px; }
+.board-body .primary {
+  display: block; width: 100%; min-height: 46px; margin: 8px 0;
+  background: #34553e; color: #fff4d5; border-color: #607755; border-bottom-color: #253f30;
+  font: 15px/1.5 var(--pixel);
+}
+.board-body .primary:disabled { color: #555a48; background: #d8d9c5; border-color: #b4b59e; }
+.board-body .quiet { min-height: 42px; border: 0; background: transparent; color: #4f5e47; text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 14px; }
+.posting-tabs { display: flex; gap: 3px; margin-bottom: 14px; padding: 3px; background: #e8dfc8; border-radius: 5px; }
+.posting-tabs button { flex: 1; min-height: 41px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #4d4938; font: 14px var(--pixel); }
+.posting-tabs button[aria-pressed=true] { background: #fff9ea; color: #2b4b35; border-color: #bfb292; box-shadow: 0 1px 2px #6f5d3c22; }
+#posting-status:empty, #experience-board:empty { display: none; }
+#posting-status { color: #654920; margin: 8px 0; font-size: 14px; }
+#posting-detail ul { margin: 2px 0 10px; padding-inline-start: 20px; }
+#posting-detail > strong { display: block; margin-top: 7px; }
+#board-notebook, #posting-result { margin: 9px 0 0; padding-top: 5px; border-top: 1px solid #d8caad; font: 14px/1.6 system-ui,sans-serif; }
+#board-notebook > summary, #posting-result > summary { min-height: 40px; padding: 10px 0 6px; color: #4a503e; }
+#notebook-summary { margin-top: 5px; }
+#notebook-postings { display: grid; }
+#notebook-postings button { text-align: left; }
+#my-notebook { display: none; }
+#game.village[data-phase=coach] #my-notebook { display: inline-block; }
+#resume-posting { display: block; border: 0; background: transparent; color: #f7d89d; text-decoration: underline; min-height: 42px; margin: 6px auto; }
+.memory-guide { display: flex; align-items: center; gap: 11px; margin: 2px 0 12px; }
+.memory-guide img { display: block; flex: 0 0 48px; width: 48px; height: 55px; object-fit: contain; image-rendering: pixelated; }
+#memory-speaker { color: #58704d; font: 12px/1.5 var(--pixel); }
+#memory-title { margin: 3px 0 0; color: #2f4833; font: 17px/1.5 var(--pixel); word-break: keep-all; }
+#recall-coach-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #59604c; }
+#recall-coach { width: auto; max-width: 58%; padding: 5px; margin: 2px 0; }
+#experience-import > .quiet { display: block; margin: 0 auto; }
+#experience-output { resize: vertical; }
+#card-news {
+  position: absolute; top: calc(var(--system-top) + max(18cqw,61px)); left: 4%; right: 4%; z-index: 3;
+  display: flex; align-items: center; gap: 8px;
+  min-height: 49px; padding: 5px 9px;
+  background: #fff3d6; color: #364331; border: 2px solid #9d8c62; border-radius: 5px;
+  box-shadow: 0 3px 0 #283c2bd9; font: 14px/1.45 system-ui,sans-serif;
+}
+#card-news img { width: 28px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+#card-news-message { word-break: keep-all; }
+#card-news button { margin-left: auto; min-height: 40px; flex: none; padding: 2px 6px; color: #2c5033; font-weight: 700; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#game:has(dialog[open]) #card-news, #game:not([data-phase=coach]) #card-news { display: none; }
+@media(max-height: 580px) {
+  #village-note { max-height: 92dvh; inset-block-end: max(5px,env(safe-area-inset-bottom)); }
+  .board-head { padding-block: 6px; }
+}

@@ -1,0 +1,69 @@
+/* Lit scenery sits behind actors and controls, in the map's own stacking context. */
+#road-panorama { isolation:isolate; }
+#game.village { --lamps:var(--lamps-village); }
+#road-panorama { --lamps:var(--lamps-road); }
+#mentor-note[data-coach=record] { --lamps:var(--lamps-record); }
+#mentor-note[data-coach=workshop] { --lamps:var(--lamps-workshop); }
+#mentor-note[data-coach=field] { --lamps:var(--lamps-field); }
+#mentor-note[data-coach=link] { --lamps:var(--lamps-link); }
+:is(.rw-hall,.rw-upstairs,.rw-cards,.rw-desks) { --lamps:var(--lamps-hall); }
+:is(.rw-glade,.rw-binding,.rw-portfolio) { --lamps:var(--lamps-glade); }
+
+:root[data-daylight] :where(#game.village, #game.closeup:not(.opening-title), #frame.world, #road-panorama, #mentor-note[open], .rw-map, .rw-room-walk)::before,
+:root[data-daylight] :where(#game.village, #road-panorama, #mentor-note[open], .rw-map, .rw-room-walk)::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+}
+:root[data-daylight] :where(#game.village, #game.closeup:not(.opening-title), #frame.world, #road-panorama, #mentor-note[open], .rw-map, .rw-room-walk)::before {
+  z-index:-2;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgb(187 214 255 / calc(.17 * var(--world-night))), transparent 46%),
+    radial-gradient(ellipse at 5% 8%, rgb(255 228 170 / calc(.28 * var(--world-sun))), transparent 47%),
+    linear-gradient(123deg, transparent 17%, rgb(255 240 183 / calc(.20 * var(--world-sun))) 22%, transparent 31%, transparent 35%, rgb(255 244 197 / calc(.10 * var(--world-sun))) 38%, transparent 43%),
+    linear-gradient(153deg, rgb(255 157 99 / calc(.32 * var(--world-warmth))), rgb(98 54 97 / calc(.17 * var(--world-warmth))) 69%),
+    linear-gradient(174deg, rgb(13 26 66 / calc(.68 * var(--world-night))), rgb(16 27 57 / calc(.58 * var(--world-night))) 45%, rgb(13 28 56 / calc(.60 * var(--world-night))));
+}
+:root[data-daylight] :where(#game.village, #road-panorama, #mentor-note[open], .rw-map, .rw-room-walk)::after {
+  z-index:-1;
+  background-image:var(--lamps, none);
+  background-repeat:no-repeat;
+  background-position:inherit;
+  background-size:inherit;
+  opacity:var(--world-lamps);
+}
+/* The winter illustration is painted at night. Develop a brighter, less purple
+   exposure from that same artwork before applying the common sun and moon wash. */
+:root[data-daylight] #frame.world::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  pointer-events:none;
+  background:inherit;
+  filter:grayscale(.67) sepia(.20) brightness(1.85) contrast(.83);
+  opacity:calc(1 - var(--world-night));
+}
+:root[data-daylight] #frame.world::before {
+  background:
+    radial-gradient(ellipse at 33% 6%, rgb(255 225 173 / calc(.42 * var(--world-sun))), transparent 52%),
+    linear-gradient(178deg, rgb(171 208 238 / calc(.42 * (1 - var(--world-night)))), transparent 71%),
+    linear-gradient(145deg, rgb(248 158 109 / calc(.31 * var(--world-warmth))), transparent 80%);
+}
+/* Shadows touch the painted door leaves too when the pupils walk indoors. */
+:root[data-daylight] :is(.center-door,.road-peer,#road-trainer,.road-egg,#meeting-trainer,#mentor-portrait,#meeting-ibi),
+:root[data-daylight] #game.closeup:not(.opening-title) #field {
+  filter:brightness(calc(1 - .20 * var(--world-night))) saturate(calc(1 - .10 * var(--world-night)));
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-daylight=night] :where(#game.village, #road-panorama, #mentor-note[open], .rw-map, .rw-room-walk)::after {
+    animation:world-lamplight 7.4s ease-in-out infinite;
+  }
+  @keyframes world-lamplight {
+    0%, 100% { opacity:var(--world-lamps); }
+    35% { opacity:calc(.91 * var(--world-lamps)); }
+    75% { opacity:calc(.97 * var(--world-lamps)); }
+  }
+}
