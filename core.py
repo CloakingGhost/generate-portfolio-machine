@@ -373,33 +373,6 @@ def coverage(cards, reqs, decomposition):
     return rows, len(reqs) - len(rows)
 
 
-def merge_cards(vault, new_cards):
-    """새로 뽑은 카드를 보관함에 합친다. 무엇이 어떻게 됐는지 돌려줘 화면에 알린다."""
-    report = {"added": [], "updated": [], "kept": [], "excluded": []}
-    fitting = sorted((c for c in new_cards if c["matches"]), key=rank, reverse=True)
-    report["excluded"] = [c["title"] for c in new_cards if not c["matches"]] + [c["title"] for c in fitting[5:]]
-    for card in fitting[:5]:
-        old = next((i for i, v in enumerate(vault) if _norm(v["title"]) == _norm(card["title"])), None)
-        if old is None:
-            vault.append(card)
-            report["added"].append(card["title"])
-        elif vault[old]["qa"] or vault[old]["edited"]:
-            report["kept"].append(card["title"])  # 사용자가 손댄 카드는 덮어쓰지 않는다.
-        else:
-            card["id"], card["rev"] = vault[old]["id"], vault[old]["rev"] + 1
-            vault[old] = card
-            report["updated"].append(card["title"])
-    return report
-
-
-def select_cards(new_cards, limit=5):
-    """공고와 연결 근거가 있는 경험만 점수 순으로 남긴다.
-
-    탈락한 경험은 돌려주지 않는다. 화면, 저장, 안내 어디에도 제목이나 개수를 남기지 않기 위해서다.
-    """
-    return sorted((c for c in new_cards if c["matches"]), key=rank, reverse=True)[:limit]
-
-
 def select_cards(new_cards, limit=5):
     """공고와 연결 근거가 있는 경험만 점수 순으로 남긴다.
 
