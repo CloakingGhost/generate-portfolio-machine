@@ -31,6 +31,9 @@ COMMON = """너는 취업 준비자의 경험 정리를 돕는 서비스의 한 
 
 def call(task, system, user, schema, model=SMALL, images=()):
     """schema(pydantic)로 응답을 받아 dict로 돌려준다. images는 (mime, bytes) 목록."""
+    if os.getenv("FAKE_LLM") == "on":  # 키 없이 화면 흐름을 확인할 때. 지어낸 응답이고 비용이 없다.
+        import fake_llm
+        return fake_llm.respond(task, system, user, schema)
     content = [{"type": "input_text", "text": user}]
     for mime, data in images:
         url = f"data:{mime};base64,{base64.b64encode(data).decode()}"

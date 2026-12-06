@@ -392,6 +392,14 @@ def merge_cards(vault, new_cards):
     return report
 
 
+def select_cards(new_cards, limit=5):
+    """공고와 연결 근거가 있는 경험만 점수 순으로 남긴다.
+
+    탈락한 경험은 돌려주지 않는다. 화면, 저장, 안내 어디에도 제목이나 개수를 남기지 않기 위해서다.
+    """
+    return sorted((c for c in new_cards if c["matches"]), key=rank, reverse=True)[:limit]
+
+
 SLOT_RULES = """problem=누구의 무엇이 문제였나(바뀌기 전 상태, 느려짐·오류 같은 증상, 어떻게 알았는지), role=내가 맡은 범위,
 causes=왜 그런 문제가 생겼나, actions=내가 한 작업·확인(순서), decisions=무엇을 왜 골랐나(구성, 방식, 기술, 버린 대안),
 results=손쓴 뒤 달라진 것과 확인 방법, collab=소통·문제 대응·AI를 쓰고 확인한 방식, lessons=배운 점과 돌아보며 든 생각"""
