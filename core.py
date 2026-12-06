@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import agents
 import llm
 import ncs
+import portfolio_doc
 import schemas
 
 # ---------- 카드 구조와 완성 기준 ----------
@@ -225,6 +226,7 @@ def extract_experiences(experience, profile):
 - AI가 대신 한 일은 actions에 넣지 말고 ai_delegated에 넣는다.
 - 느려짐·오류 같은 문제 증상은 problem이다. results에는 손쓴 뒤 달라진 것만 넣는다.
 - 원문에 없으면 빈 배열로 둔다. 그럴듯하게 채우지 않는다. 결정만 있고 결과가 없으면 results는 빈 배열.
+- architecture: 사용자가 그림을 그릴 때 참고할 구성 요소와 데이터 흐름. "출발 → 도착: 오가는 것" 모양(예: "화면 → 서버: 질문 전달"). 원문에 구성 요소나 흐름이 나올 때만 쓰고, 없으면 빈 배열.
 - source_quotes: 이 줄기의 근거가 되는 원문 구절 2~4개를 글자 그대로 옮긴다.
 - title은 "무엇이 문제였고 무엇을 했는지" 30자 안팎. 줄기는 중요한 것부터 최대 7개.
 {PLAIN}
@@ -233,6 +235,7 @@ def extract_experiences(experience, profile):
     cards = llm.call("L4", system, user, schemas.Experiences, model=llm.LARGE)["experiences"]
     for c in cards:
         c["source_quotes"] = [q for q in c["source_quotes"] if _norm(q) in _norm(experience)]
+        c["architecture"] = [x for x in c["architecture"] if x.strip("() ") not in ("", "기록 없음", "없음")]
         split_ai(c)
         c.update(id=uuid.uuid4().hex[:8], qa=[], matches=[], checks=[], rev=0, edited=False)
     return cards
@@ -447,32 +450,225 @@ feedback: 답을 평가하지 말고, 더 적으면 좋은 것 한 가지를 쉬
 
 
 # ---------- (C) 포트폴리오 ----------
+# 문장 길이는 PDF 글꼴 폭으로 잰다(portfolio_doc). 숫자는 카드에 있는 것만, 비율은 코드가 계산·검산한다.
+BLOCK_KEYS = {"causes": "문제 원인", "process": "해결 과정", "results": "결과"}
+NUM = re.compile(r"\d+(?:[.,]\d+)*")
+PAIR = re.compile(r"(\d+(?:\.\d+)?)\s*([A-Za-z가-힣%]*)\s*(?:→|->|⇒)\s*(\d+(?:\.\d+)?)\s*([A-Za-z가-힣%]*)")
+PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+TIME_UNITS = ("ms", "초", "분", "시간", "일")
+IDENT = re.compile(r"(?<![\w`])([A-Za-z_][\w.]*\(\)|[A-Za-z_][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+|[a-z]{2,}[A-Z][a-z]\w*)(?![\w`(])")
+BLOCK_RULES = f"""1. 카드에 있는 내용만 쓴다. 사실, 숫자, 고유명사를 새로 만들지 않는다. 카드에 없는 숫자는 쓰지 않는다.
+2. 비율(%)은 직접 계산해 쓰지 않는다. 바뀐 숫자는 카드에 있는 그대로 "전 → 후" 모양으로 쓴다(비율은 프로그램이 계산해 붙인다). 카드에 비율이 적혀 있으면 옮겨도 된다(프로그램이 검산한다).
+3. title(섹션 제목): 무엇을 어떻게 해서(How) 무엇이 달라졌는지(Result)를 한 줄로. 모양 예: "<한 방법>으로 <대상>의 <문제> 해결", "<한 방법>으로 <지표> <전> → <후> 개선". 카드에 결과가 없으면 How만 쓰고 결과를 지어내지 않는다.
+4. causes(문제 원인): 무엇이 문제였고 왜 생겼는지. process(해결 과정): 사용자가 한 일을 순서대로, 한 일과 그렇게 한 이유나 방법을 한 문장에. results(결과): 손쓴 뒤 달라진 것과 확인한 방법.
+5. 개수는 정하지 않는다. 카드에 있는 만큼 쓴다(보통 2~4개). 같은 말을 나눠 개수를 채우지 않고, 같은 일을 말하는 짧은 사실 둘은 한 문장으로 합친다.
+6. 문장 길이: 한 항목은 한 문장, 한국어 65~110자. 짧으면 같은 일에 대해 카드에 있는 대상, 이유, 방법, 확인 방법을 더 가져와 붙인다. 카드에 없는 내용으로 늘리지 않는다.
+7. 개조식으로 끝낸다(~함, ~확인, ~결정). 마침표와 번호는 붙이지 않는다.
+8. 코드에 그대로 쓰는 식별자(함수, 설정 키, 테이블·컬럼 이름, 쿼리 구문)는 `백틱`으로 감싼다. 제품·기술 이름(Redis, FastAPI 등)은 감싸지 않는다.
+9. [공고가 듣고 싶어 하는 관점]에 맞는 내용을 먼저 고른다. 카드에 없는 관점은 만들지 않는다.
+10. "{HINDSIGHT_MARK}" 줄은 한 일이 아니므로 쓰지 않는다. AI가 한 일을 사용자가 한 일처럼 쓰지 않는다.
+{PLAIN}"""
+
+
+def numbers(text):
+    return {n.replace(",", "") for n in NUM.findall(portfolio_doc.plain(text or ""))}
+
+
+def _fmt_pct(p):
+    p = abs(p)
+    r = round(p) if p >= 1 else round(p, 1)
+    return f"{r:g}", abs(p - r) >= 0.05  # (글자, 반올림했는가)
+
+
+def check_ratio(line, add=False, fix=True):
+    """'전 → 후' 숫자 쌍이 하나 있으면 비율을 계산한다. 적힌 비율이 1%p 넘게 다르면 고친다.
+
+    돌려주는 값: (줄, 안내, 코드가 계산·검산한 숫자). add=True면 비율이 없을 때 붙인다.
+    """
+    pairs = [m for m in PAIR.finditer(line)
+             if "%" not in m.group(2) + m.group(4) and float(m.group(1)) > 0
+             and (not m.group(2) or m.group(4).startswith(m.group(2)))]
+    if len(pairs) != 1:
+        return line, [], set()
+    m = pairs[0]
+    a, b = float(m.group(1)), float(m.group(3))
+    if a == b:
+        return line, [], set()
+    p = (b - a) / a * 100
+    pct, rounded = _fmt_pct(p)
+    unit = m.group(2) or m.group(4)
+    word = "증가" if p > 0 else "단축" if unit.startswith(TIME_UNITS) else "감소"
+    shown = [x for x in PERCENT.finditer(line) if x.end() <= m.start() or x.start() >= m.end()]
+    base = f"{m.group(1)} → {m.group(3)}"
+    if shown:
+        given = shown[0]
+        if abs(float(given.group(1)) - abs(p)) <= 1:
+            return line, [], {given.group(1)}
+        if not fix:
+            return line, [f"비율이 맞지 않습니다: {given.group(1)}%가 아니라 약 {pct}%입니다({base} 기준)."], set()
+        about = "약 " if rounded and not line[:given.start()].rstrip().endswith("약") else ""
+        line = line[:given.start()] + f"{about}{pct}%" + line[given.end():]
+        return line, [f"비율을 고쳤습니다: {given.group(1)}% → {pct}% ({base} 기준)."], {pct}
+    if add:  # 바뀐 숫자 바로 뒤에 붙인다: "8초 → 2초(75% 단축)로", 줄 끝이면 "8초 → 2초 (75% 단축)"
+        pos = m.end(3) + len(m.group(2) or m.group(4))
+        gap = " " if pos == len(line) or line[pos].isspace() else ""
+        return f"{line[:pos]}{gap}({'약 ' if rounded else ''}{pct}% {word}){line[pos:]}", [], {pct}
+    return line, [], set()
+
+
+def mark_code(text):
+    """snake_case, camelCase, 함수() 모양은 인라인 코드로 감싼다. 이미 감싼 것은 그대로 둔다."""
+    out = []
+    for s, code in portfolio_doc.runs(text):
+        out.append(f"`{s}`" if code else IDENT.sub(r"`\1`", s))
+    return "".join(out)
+
+
+def _clean(text):
+    text = re.sub(r"^\s*([-*•◦·]|\d+[.)])\s+", "", text or "").strip().rstrip(" .")
+    return mark_code(text)
+
+
+def _facts(card):
+    """포트폴리오에 쓸 수 있는 카드 내용. 돌아보며 한 생각은 뺀다."""
+    content = {"제목": card["title"]}
+    for k, label in SLOTS.items():
+        lines = [x for x in card.get(k, []) if not x.startswith(HINDSIGHT_MARK)]
+        if lines:
+            content[label] = lines
+    if card.get("ai_delegated"):
+        content["AI가 한 일(사용자가 한 일로 쓰지 않음)"] = card["ai_delegated"]
+    return content
+
+
+def has_result(card):
+    return any(not x.startswith(HINDSIGHT_MARK) for x in card.get("results", []))
+
+
+def check_block(raw, card, fix=True):
+    """모델이 쓴 섹션을 다듬고 문제를 찾는다. (섹션, 문제 목록, 안내).
+
+    문제: 카드에 없는 숫자, 줄 폭 2/3 미만. fix=False(사람이 고친 글)면 비율을 고치지 않고 알리기만 한다.
+    """
+    allowed = numbers(card_text(card)) | numbers(card["title"])
+    block = {"title": _clean(raw["title"]), "causes": [], "process": [], "results": []}
+    problems, notes = [], []
+    title, tnotes, ok = check_ratio(block["title"], fix=fix)
+    block["title"], notes = title, notes + tnotes
+    if bad := sorted(numbers(title) - allowed - ok):
+        problems.append({"key": "title", "index": 0, "text": title, "issue": f"카드에 없는 숫자 {', '.join(bad)}"})
+    for key, label in BLOCK_KEYS.items():
+        if key == "results" and fix and not has_result(card):
+            continue  # 카드에 결과가 없으면 결과를 쓰지 않는다.
+        seen = set()
+        for raw_line in raw.get(key, []):
+            line = _clean(raw_line)
+            if not line or _norm(line) in seen:
+                continue
+            seen.add(_norm(line))
+            line, rnotes, ok = check_ratio(line, add=key == "results" and fix, fix=fix)
+            notes += rnotes
+            i = len(block[key])
+            block[key].append(line)
+            if bad := sorted(numbers(line) - allowed - ok):
+                problems.append({"key": key, "index": i, "text": line, "issue": f"카드에 없는 숫자 {', '.join(bad)}"})
+            elif portfolio_doc.is_short(line):
+                problems.append({"key": key, "index": i, "text": line,
+                                 "issue": f"짧음: 줄 폭의 {portfolio_doc.fill(line):.0%} (2/3 이상 필요)"})
+    return block, problems, notes
+
+
+def _finish(block, problems, notes, card):
+    """다시 쓴 뒤에도 남은 문제. 숫자가 틀린 문장은 빼고, 짧은 문장은 두고 사용자에게 알린다."""
+    drop = set()
+    for p in problems:
+        label = BLOCK_KEYS.get(p["key"], "제목")
+        if p["issue"].startswith("카드에 없는 숫자"):
+            if p["key"] == "title":
+                block["title"] = _clean(card["title"])
+                notes.append(f"제목에 {p['issue']}가 있어 카드 제목을 썼습니다.")
+            else:
+                drop.add((p["key"], p["index"]))
+                notes.append(f"{label}: {p['issue']}가 있어 '{portfolio_doc.plain(p['text'])}' 문장을 뺐습니다. "
+                             "맞는 숫자라면 카드에 적어 주세요.")
+        else:
+            notes.append(f"{label} {p['index'] + 1}번 문장이 짧습니다(줄 폭의 {portfolio_doc.fill(p['text']):.0%}). "
+                         "카드에 이 일의 이유, 방법, 확인한 것을 더 적으면 길어집니다.")
+    for key in BLOCK_KEYS:
+        block[key] = [x for i, x in enumerate(block[key]) if (key, i) not in drop]
+    if not has_result(card):
+        notes.append("카드에 결과가 없어 결과 항목을 비웠습니다. 손쓴 뒤 달라진 점을 카드에 적으면 제목과 결과가 생깁니다.")
+    for key, label in BLOCK_KEYS.items():
+        if not block[key] and (key != "results" or has_result(card)):
+            notes.append(f"{label}에 쓸 내용이 없습니다. 카드에 더 적어 주세요.")
+    block["notes"] = notes
+    return block
+
+
 def make_block(card, reqs, decomposition):
-    system = f"""너의 일: 경험 카드 한 장을 포트폴리오 한 덩어리로 만든다: 제목, 그림 단계, 원인 3, 과정 3, 결과 3.
-1. 카드에 있는 내용만 쓴다. 사실, 숫자, 고유명사를 새로 만들지 않는다.
-2. 원인·과정·결과가 3개보다 적으면 있는 만큼만 쓴다. 같은 말을 나눠 채우지 않는다.
-3. flow는 그림에 쓸 단계 이름 3~5개. 첫 칸은 문제 상황, 마지막 칸은 해결된 상태. 한 칸 15자 안팎.
-4. 제목은 무엇을 해서 무엇이 달라졌는지 40자 이내.
-5. 읽는 사람은 수십 장을 훑는다. 핵심 설명만 쓴다.
-6. 과정(process)은 "무엇을 함 — 그렇게 한 이유" 모양으로 쓴다. 이유가 카드에 없으면 한 일만 쓴다.
-7. [공고가 듣고 싶어 하는 관점]에 맞는 내용을 먼저 고른다. 카드에 없는 관점은 만들지 않는다.
-8. "{HINDSIGHT_MARK}"로 시작하는 줄은 한 일이 아니므로 원인·과정·결과에 쓰지 않는다.
-9. AI가 한 일을 사용자가 한 일처럼 쓰지 않는다.
-{PLAIN}
-{GAEJOSIK}"""
+    """카드 한 장 → 섹션 하나. 짧거나 숫자가 틀린 문장이 있으면 카드 사실만으로 한 번 다시 쓰게 한다."""
     ids = {m["req_id"] for m in card["matches"]}
     matched = [r["text"] for r in reqs if r["id"] in ids]
     angles = sorted({a for x in decomposition if x["req_id"] in ids for a in x.get("angles", [])})
-    content = {"title": card["title"], **{k: card.get(k, []) for k in SLOTS}}
-    user = f"[관련 요건] {matched}\n[공고가 듣고 싶어 하는 관점] {angles}\n[카드] {json.dumps(content, ensure_ascii=False)}"
-    block = llm.call("L8", system, user, schemas.Block, model=llm.LARGE)
-    # mermaid 문법을 모델에 맡기면 깨질 수 있어 그림 코드는 앱이 만든다.
-    labels = [x.replace('"', "'") for x in block.pop("flow")[:5]]
-    nodes = " --> ".join(f'n{i}["{x}"]' for i, x in enumerate(labels))
-    block["visual"] = {"type": "mermaid", "code": f"flowchart LR\n  {nodes}"}
-    source = set(re.findall(r"\d+", card_text(card)))
-    for key in ("causes", "process", "results"):
-        items = [x.rstrip(" .") for x in block[key]]
-        items = (items + ["(보완 필요)"] * 3)[:3]
-        block[key] = [t if set(re.findall(r"\d+", t)) <= source else f"{t} (확인 필요)" for t in items]
+    no_result = "" if has_result(card) else "\n[주의] 이 카드에는 결과가 없다. results는 빈 배열, 제목은 How만 쓴다."
+    user = (f"[관련 요건] {matched}\n[공고가 듣고 싶어 하는 관점] {angles}\n"
+            f"[카드] {json.dumps(_facts(card), ensure_ascii=False)}{no_result}")
+    system = f"너의 일: 경험 카드 한 장으로 포트폴리오 섹션 하나를 쓴다: 제목, 문제 원인, 해결 과정, 결과.\n{BLOCK_RULES}"
+    block, problems, notes = check_block(llm.call("L8", system, user, schemas.Block, model=llm.LARGE), card)
+    if problems:
+        fix_system = ("너의 일: 앞서 쓴 포트폴리오 섹션에서 [고칠 점]이 있는 항목만 고쳐 섹션 전체를 다시 낸다. "
+                      "문제없는 항목은 글자 그대로 둔다. 카드에 사실이 없어 늘릴 수 없으면 그대로 두고, 숫자가 틀린 항목은 숫자를 뺀다.\n"
+                      + BLOCK_RULES)
+        todo = "\n".join(f"- {BLOCK_KEYS.get(p['key'], '제목')} {p['index'] + 1}번: {p['issue']} / \"{p['text']}\"" for p in problems)
+        prev = {k: block[k] for k in ("title", *BLOCK_KEYS)}
+        again = llm.call("L8b", fix_system, f"{user}\n\n[앞서 쓴 섹션] {json.dumps(prev, ensure_ascii=False)}\n[고칠 점]\n{todo}",
+                         schemas.Block, model=llm.LARGE)
+        block, problems, more = check_block(again, card)
+        notes += more
+    block = _finish(block, problems, notes, card)
+    block["card_id"] = card["id"]
+    block["architecture"] = list(card.get("architecture", []))
     return block
+
+
+def recheck_block(block, card):
+    """사람이 고친 섹션. 고치지 않고 확인할 점만 다시 알린다."""
+    checked, problems, notes = check_block(block, card, fix=False)
+    out = [f"{BLOCK_KEYS.get(p['key'], '제목')} {p['index'] + 1}번: {p['issue']}" for p in problems]
+    return checked, out + notes
+
+
+def make_proficiency(cards):
+    """'~할 수 있습니다' 목록. 사용자가 직접 한 일을 적은 카드 줄을 근거로 인용한 것만 남긴다."""
+    system = f"""너의 일: 경험 카드들을 근거로 포트폴리오 맨 앞의 'Proficiency'(할 수 있는 일) 목록을 쓴다.
+1. 항목마다 카드에서 사용자가 직접 한 일을 적은 한 줄을 근거로 삼고, quote에 그 줄을 글자 그대로 옮긴다. 근거 줄이 없는 능력은 쓰지 않는다.
+2. text는 "<기술이나 방법>으로 <무엇>을 <어떻게> 할 수 있습니다." 모양 한 문장. 카드에 있는 기술 이름과 행동만 쓴다. 숫자는 쓰지 않는다.
+3. 서로 겹치지 않게 3~8개. 한 카드에서 최대 3개.
+4. AI가 한 일과 "{HINDSIGHT_MARK}" 줄은 근거로 쓰지 않는다.
+{PLAIN}"""
+    user = "\n\n".join(f"[카드 {n}] {json.dumps(_facts(c), ensure_ascii=False)}" for n, c in enumerate(cards, 1))
+    res = llm.call("L8p", system, user, schemas.Proficiency, model=llm.LARGE)
+    return check_proficiency(res["items"], cards)
+
+
+def check_proficiency(items, cards):
+    pools = [_evidence(c)[1] for c in cards]
+    allowed = set().union(*(numbers(card_text(c)) for c in cards)) if cards else set()
+    out, seen = [], set()
+    for it in items:
+        text = _clean(it["text"])
+        if not text.endswith("수 있습니다") or not _quoted(it["quote"], *pools):
+            continue  # "~할 수 있습니다" 모양이 아니거나 근거가 카드에 없으면 뺀다.
+        if numbers(text) - allowed or _norm(text) in seen:
+            continue
+        seen.add(_norm(text))
+        out.append(text + ".")
+    return out[:8]
+
+
+def document(pf, images):
+    """화면에서 정한 값으로 PDF·마크다운에 넣을 문서를 만든다. images: {"project" 또는 카드 id: bytes}."""
+    return {"title": pf.get("title") or "포트폴리오", "proficiency": pf.get("proficiency", []),
+            "project": pf.get("project", ""), "project_image": images.get("project"),
+            "sections": [{**{k: b[k] for k in ("title", *BLOCK_KEYS)}, "image": images.get(b.get("card_id"))}
+                         for b in pf.get("blocks", [])]}

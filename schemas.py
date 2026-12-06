@@ -58,6 +58,7 @@ class Experience(BaseModel):  # L4: 경험 줄기 하나
     collab: list[str]
     lessons: list[str]
     ai_delegated: list[str]
+    architecture: list[str]  # 그림을 그릴 때 참고할 구성 요소와 데이터 흐름
     source_quotes: list[str]
 
 
@@ -116,9 +117,17 @@ class Handoff(BaseModel):  # L9: 작업했던 AI에게 넘길 인터뷰의 재�
     ask_user: list[str]
 
 
-class Block(BaseModel):  # L8
+class Block(BaseModel):  # L8: 포트폴리오 섹션 하나. 그림은 사용자가 직접 그려 올린다.
     title: str
-    flow: list[str]
     causes: list[str]
     process: list[str]
     results: list[str]
+
+
+class Skill(BaseModel):
+    text: str   # "~할 수 있습니다"
+    quote: str  # 근거가 된 카드의 한 줄 그대로
+
+
+class Proficiency(BaseModel):  # L8p
+    items: list[Skill]

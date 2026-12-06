@@ -1,5 +1,7 @@
 """신이비 프로토타입: 공고 분석 → 경험 질문기 → 포트폴리오. 정상 흐름 위주라 예외 처리는 최소다."""
+import base64
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import streamlit as st
 
@@ -16,10 +18,16 @@ import db
 import jobkorea
 import llm
 import ncs
+import portfolio_doc
+from ui import portfolio_view
 from ui.copy_button import copy_button
-from ui.portfolio_view import show_block, to_markdown
 
 st.set_page_config(page_title="신이비 경험 정리", layout="wide")
+
+
+@st.cache_data(max_entries=4, show_spinner="PDF를 만드는 중")
+def pdf_bytes(doc):
+    return portfolio_doc.to_pdf(doc)
 DEMO = llm.ROOT / "data" / "demo"  # 개인 경험이 담긴 로컬 전용 시연 자료(커밋하지 않음)
 PRE_PROMPT = llm.ROOT / "data" / "pre_prompt.txt"
 STEPS = ["1. 공고 분석", "2. 경험 질문기", "3. 포트폴리오"]
@@ -298,11 +306,14 @@ elif step == STEPS[1]:
                     inputs = {k: st.text_area(
                         f"{label}" + (f" (필요 {core.REQUIRED[k]}개 이상)" if k in core.REQUIRED else " (선택)"),
                         value="\n".join(c.get(k, [])), height=100, placeholder="한 줄에 하나") for k, label in core.SLOTS.items()}
+                    arch = st.text_area("구성 요소와 데이터 흐름 (선택, 아키텍처 그림을 그릴 때 참고)", value="\n".join(c.get("architecture", [])),
+                                        height=80, placeholder="예: 화면 → 서버: 질문 전달")
                     saved = st.form_submit_button("수정 저장")
                 if saved:
                     c["title"], c["edited"], c["rev"] = title, True, c["rev"] + 1
                     for k, v in inputs.items():
                         c[k] = [x.strip("-•· ").strip() for x in v.splitlines() if x.strip()]
+                    c["architecture"] = [x.strip("-•· ").strip() for x in arch.splitlines() if x.strip()]
                     with st.spinner("고친 내용으로 다시 채점하는 중"):
                         core.score_cards([c], data["reqs"], data["decomposition"])
                     data.pop("question", None)
@@ -386,7 +397,8 @@ elif step == STEPS[1]:
 
 # ---------- (C) 포트폴리오 ----------
 else:
-    st.header("포트폴리오 3덩어리")
+    st.header("포트폴리오")
+    st.info(portfolio_view.DRAW_GUIDE)
     if len(cards) < 3:
         st.info("카드가 3장 이상 필요합니다.")
         st.stop()
@@ -396,18 +408,92 @@ else:
     chosen = st.multiselect("추천 카드 3장 (바꿀 수 있습니다)", order, default=order[:3], max_selections=3,
                             format_func=lambda x: by_id[x]["title"] + ("" if not core.missing_slots(by_id[x]) else " (미완성)"))
     if st.button("포트폴리오 만들기", type="primary", disabled=len(chosen) != 3):
-        with st.spinner("세 덩어리를 만드는 중"):
-            data["blocks"] = [core.make_block(by_id[x], data["reqs"], data.get("decomposition", [])) for x in chosen]
-            data["interview"] = {}
+        picked = [by_id[x] for x in chosen]
+        with st.spinner("세 섹션과 Proficiency를 쓰고, 문장 길이와 숫자를 확인하는 중"):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                prof_job = pool.submit(core.make_proficiency, picked)
+                blocks = list(pool.map(lambda c: core.make_block(c, data["reqs"], data.get("decomposition", [])), picked))
+                proficiency = prof_job.result()
+        old = data.get("portfolio", {})
+        data["portfolio"] = {"title": old.get("title") or "포트폴리오",
+                             "project": old.get("project") or (data.get("profile") or {}).get("topic") or "",
+                             "proficiency": proficiency, "blocks": blocks}
+        data["interview"] = {}
         save()
-    if blocks := data.get("blocks"):
-        for n, b in enumerate(blocks):
-            show_block(b)
-            asked = data.setdefault("interview", {})
-            if st.button("이 덩어리로 면접 예상 질문 받기", key=f"iv_{n}"):
+
+    images = data.setdefault("images", {})  # {"project" 또는 카드 id: base64 PNG}. 카드를 다시 만들어도 남는다.
+
+    def image_slot(key, hints):
+        st.markdown(f"**{portfolio_view.ARCH_LABEL}** (선택)")
+        portfolio_view.show_hints(hints)
+        gen = st.session_state.setdefault("img_gen", 0)
+        up = st.file_uploader("직접 그린 그림 올리기", type=["png", "jpg", "jpeg"], key=f"img_{key}_{gen}")
+        if up is not None:
+            encoded = base64.b64encode(portfolio_doc.normalize_image(up.getvalue())).decode()
+            if images.get(key) != encoded:
+                images[key] = encoded
+                save()
+        if key in images:
+            st.image(base64.b64decode(images[key]), width=480)
+            if st.button("그림 빼기", key=f"rm_{key}"):
+                images.pop(key)
+                st.session_state.img_gen = gen + 1  # 올림 칸을 비운다
+                save()
+                st.rerun()
+
+    if pf := data.get("portfolio"):
+        with st.expander("문서 제목, 프로젝트 이름, Proficiency 직접 고치기"):
+            with st.form("pf_head"):
+                title = st.text_input("문서 제목", value=pf["title"])
+                project = st.text_input("프로젝트 이름", value=pf["project"])
+                prof = st.text_area("Proficiency (한 줄에 하나)", value="\n".join(pf["proficiency"]), height=160)
+                if st.form_submit_button("저장"):
+                    pf.update(title=title.strip() or "포트폴리오", project=project.strip(),
+                              proficiency=[x.strip("-•· ").strip() for x in prof.splitlines() if x.strip()])
+                    save()
+                    st.rerun()
+        st.markdown(f"## {pf['title']}")
+        portfolio_view.show_proficiency(pf["proficiency"])
+        if not pf["proficiency"]:
+            st.caption("카드에서 근거를 찾은 Proficiency가 없습니다. 위 '직접 고치기'에서 쓸 수 있습니다.")
+        st.markdown("### Project Portfolio")
+        if pf["project"]:
+            st.markdown(f"**{pf['project']}**")
+        image_slot("project", list(dict.fromkeys(x for b in pf["blocks"] for x in b.get("architecture", []))))
+        asked = data.setdefault("interview", {})
+        for n, b in enumerate(pf["blocks"]):
+            st.divider()
+            portfolio_view.show_block(b, n + 1)
+            portfolio_view.show_notes(b.get("notes"))
+            with st.expander("이 섹션 직접 고치기"):
+                with st.form(f"edit_block_{n}"):
+                    title = st.text_input("제목", value=b["title"])
+                    edited = {k: st.text_area(f"{label} (한 줄에 하나)", value="\n".join(b[k]), height=120)
+                              for k, label in core.BLOCK_KEYS.items()}
+                    if st.form_submit_button("저장"):
+                        new = {"title": title, **{k: [x for x in v.splitlines() if x.strip()] for k, v in edited.items()}}
+                        if card := by_id.get(b.get("card_id")):
+                            checked, notes = core.recheck_block(new, card)
+                            b.update(checked, notes=notes)
+                        else:  # 카드를 지웠으면 대조할 근거가 없어 그대로 둔다.
+                            b.update(new, notes=["카드가 보관함에 없어 숫자와 길이를 확인하지 못했습니다."])
+                        save()
+                        st.rerun()
+            image_slot(b.get("card_id", f"s{n}"), b.get("architecture", []))
+            if st.button("이 섹션으로 면접 예상 질문 받기", key=f"iv_{n}"):
                 with st.spinner("네 관점에서 읽는 중"):
                     asked[str(n)] = agents.interview(b, data["reqs"], data.get("decomposition", []))
                 save()
             for x in asked.get(str(n), []):
                 st.markdown(f"- **{agents.AGENTS[x['agent']]['name']}**: {x['question']}")
-        st.download_button("마크다운 내려받기", to_markdown(blocks), "portfolio.md")
+
+        st.divider()
+        doc = core.document(pf, {k: base64.b64decode(v) for k, v in images.items()})
+        markdown = portfolio_doc.to_markdown(doc)
+        left, right = st.columns(2)
+        with left:
+            copy_button(markdown, "마크다운 복사")
+        right.download_button("PDF 다운로드", pdf_bytes(doc), f"{portfolio_doc.plain(pf['title'])}.pdf",
+                              mime="application/pdf", type="primary")
+        with st.expander("마크다운 미리보기"):
+            st.code(markdown, language="markdown", wrap_lines=True)
