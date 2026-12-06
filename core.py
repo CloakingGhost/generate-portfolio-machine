@@ -400,6 +400,14 @@ def select_cards(new_cards, limit=5):
     return sorted((c for c in new_cards if c["matches"]), key=rank, reverse=True)[:limit]
 
 
+def select_cards(new_cards, limit=5):
+    """공고와 연결 근거가 있는 경험만 점수 순으로 남긴다.
+
+    탈락한 경험은 돌려주지 않는다. 화면, 저장, 안내 어디에도 제목이나 개수를 남기지 않기 위해서다.
+    """
+    return sorted((c for c in new_cards if c["matches"]), key=rank, reverse=True)[:limit]
+
+
 SLOT_RULES = """problem=누구의 무엇이 문제였나(바뀌기 전 상태, 느려짐·오류 같은 증상, 어떻게 알았는지), role=내가 맡은 범위,
 causes=왜 그런 문제가 생겼나, actions=내가 한 작업·확인(순서), decisions=무엇을 왜 골랐나(구성, 방식, 기술, 버린 대안),
 results=손쓴 뒤 달라진 것과 확인 방법, collab=소통·문제 대응·AI를 쓰고 확인한 방식, lessons=배운 점과 돌아보며 든 생각"""
@@ -680,3 +688,65 @@ def document(pf, images):
             "project": pf.get("project", ""), "project_image": images.get("project"),
             "sections": [{**{k: b[k] for k in ("title", *BLOCK_KEYS)}, "image": images.get(b.get("card_id"))}
                          for b in pf.get("blocks", [])]}
+
+
+# ---------- 두괄식 면접용 1분 대본 ----------
+# 소리 내어 읽으면 1분 안팎인 길이(공백과 ** 표시를 뺀 글자 수). 한국어는 초당 4.5~6자 정도로 읽는다.
+SCRIPT_MIN, SCRIPT_MAX = 260, 360
+SCRIPT_GUIDE = "두 번 이상 소리 내어 읽으며 정말 내가 그랬는지, 경험을 증명하는 내용이 있는지 확인해 주세요."
+BOLD = re.compile(r"\*\*(.+?)\*\*")
+SCRIPT_RULES = f"""1. 두괄식: 첫 문장에서 결론(무엇을 해서 무엇이 달라졌는지)을 말한다. 카드에 결과가 없으면 무엇을 했는지를 결론으로 말한다. 그다음 문제 상황 → 원인 → 내가 한 일과 그렇게 한 이유 → 결과와 확인한 방법 순서로 잇는다.
+2. 길이: 소리 내어 1분. 공백을 빼고 {SCRIPT_MIN + 20}~{SCRIPT_MAX - 20}자.
+3. 구어체: 면접에서 말하듯 "~했습니다"로 끝나는 짧은 문장. 개조식, 목록, 제목, 인사말, 안내문을 넣지 않는다.
+4. 카드에 사용자가 쓴 기술 용어(영어 포함)는 그대로 쓴다. 우리말로 억지로 바꾸지 않는다.
+5. 외우기 쉽게 핵심 키워드 3~6개를 **볼드**로 감싼다(기술 이름, 바뀐 숫자, 판단의 이유).
+6. [공고가 듣고 싶어 하는 관점]에 맞는 내용을 먼저, 더 길게 말한다. 카드에 없는 관점은 만들지 않는다.
+7. 카드에 있는 사실과 숫자만 쓴다. 비율을 계산해 넣지 않는다.
+8. "{HINDSIGHT_MARK}" 줄은 한 일이 아니므로 쓰지 않는다. AI가 한 일을 사용자가 한 일처럼 말하지 않는다.
+{PLAIN}"""
+
+
+def script_len(text):
+    return len(re.sub(r"\s|\*\*", "", text or ""))
+
+
+def _sentences(text):
+    return [x for x in re.split(r"(?<=[.!?])\s+|\n+", text.strip()) if x.strip()]
+
+
+def check_script(text, card):
+    """(다듬은 대본, 문제 목록). 카드에 없는 숫자가 든 문장은 뺀다. 길이와 볼드는 문제로 알린다."""
+    allowed = numbers(card_text(card)) | numbers(card["title"])
+    kept, problems = [], []
+    for s in _sentences(text):
+        if bad := sorted(numbers(s) - allowed):
+            problems.append(f"카드에 없는 숫자 {', '.join(bad)}가 든 문장을 뺐습니다")
+            continue
+        kept.append(s.strip())
+    out = " ".join(kept)
+    n = script_len(out)
+    if n < SCRIPT_MIN:
+        problems.append(f"짧음: {n}자 ({SCRIPT_MIN}~{SCRIPT_MAX}자 필요)")
+    elif n > SCRIPT_MAX:
+        problems.append(f"김: {n}자 ({SCRIPT_MIN}~{SCRIPT_MAX}자 필요)")
+    if len(BOLD.findall(out)) < 2:
+        problems.append("핵심 키워드 볼드가 2개보다 적음")
+    return out, problems
+
+
+def make_script(card, reqs, decomposition):
+    """카드 한 장 → 1분 대본. 문제가 있으면 한 번 고쳐 쓰게 하고, 남은 문제는 notes로 알린다."""
+    ids = {m["req_id"] for m in card["matches"]}
+    matched = [r["text"] for r in reqs if r["id"] in ids]
+    angles = sorted({a for x in decomposition if x["req_id"] in ids for a in x.get("angles", [])})
+    user = (f"[관련 요건] {matched}\n[공고가 듣고 싶어 하는 관점] {angles}\n"
+            f"[카드] {json.dumps(_facts(card), ensure_ascii=False)}")
+    system = f"너의 일: 경험 카드 한 장으로 면접에서 말할 두괄식 1분 대본을 쓴다.\n{SCRIPT_RULES}"
+    text, problems = check_script(llm.call("L10", system, user, schemas.Script, model=llm.LARGE)["text"], card)
+    if problems:
+        fix = ("너의 일: 앞서 쓴 1분 대본을 [고칠 점]에 맞게 고쳐 전체를 다시 낸다. 카드에 사실이 없으면 늘리지 말고 그대로 둔다.\n"
+               + SCRIPT_RULES)
+        todo = "\n".join(f"- {p}" for p in problems)
+        again = llm.call("L10b", fix, f"{user}\n\n[앞서 쓴 대본] {text}\n[고칠 점]\n{todo}", schemas.Script, model=llm.LARGE)
+        text, problems = check_script(again["text"], card)
+    return {"card_id": card["id"], "rev": card["rev"], "text": text, "chars": script_len(text), "notes": problems}

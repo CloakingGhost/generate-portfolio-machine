@@ -131,3 +131,8 @@ class Skill(BaseModel):
 
 class Proficiency(BaseModel):  # L8p
     items: list[Skill]
+
+
+class Script(BaseModel):  # L10: 두괄식 면접용 1분 대본. 핵심 키워드는 **볼드**
+    text: str
+

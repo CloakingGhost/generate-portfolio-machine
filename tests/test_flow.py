@@ -68,6 +68,49 @@ class Analyze(unittest.TestCase):
         self.assertEqual(len(core.select_cards([a, b], limit=1)), 1)
 
 
+class Script(unittest.TestCase):
+    def test_length_is_counted_without_spaces_and_bold(self):
+        self.assertEqual(core.script_len("**캐시** 를 골랐습니다"), 8)
+        # 1분에 소리 내어 읽는 양: 초당 4.5~6자 안팎
+        self.assertGreaterEqual(core.SCRIPT_MIN, 240)
+        self.assertLessEqual(core.SCRIPT_MAX, 380)
+
+    def test_unknown_number_sentence_is_dropped(self):
+        card = fixtures.card()
+        text = "결론부터 말씀드리면 **8초 → 2초**로 줄였습니다. 사용자가 **500명** 늘었습니다. 좌석 120개를 한 번에 읽었습니다."
+        out, problems = core.check_script(text, card)
+        self.assertNotIn("500", out)
+        self.assertIn("8초 → 2초", out)
+        self.assertIn("120개", out)
+        self.assertTrue(any("500" in p for p in problems))
+
+    def test_short_and_no_bold_are_reported(self):
+        out, problems = core.check_script("캐시를 골랐습니다.", fixtures.card())
+        self.assertTrue(any(p.startswith("짧음") for p in problems))
+        self.assertTrue(any("볼드" in p for p in problems))
+
+    def test_good_script_is_one_call_and_in_range(self):
+        card = fixtures.card()
+        calls = []
+        with fake(calls):
+            out = core.make_script(card, [{"id": "R1", "text": "응답 속도 개선"}], [])
+        self.assertEqual(calls, ["L10"])
+        self.assertEqual(out["notes"], [])
+        self.assertTrue(core.SCRIPT_MIN <= out["chars"] <= core.SCRIPT_MAX)
+        self.assertGreaterEqual(len(core.BOLD.findall(out["text"])), 2)
+        self.assertNotIn(core.SCRIPT_GUIDE, out["text"])  # 안내는 본문이 아니라 ⓘ에만
+        self.assertEqual((out["card_id"], out["rev"]), (card["id"], card["rev"]))
+
+    def test_bad_first_draft_is_rewritten_once(self):
+        good = fake_llm.respond("L10", "", f"[카드] {json.dumps(core._facts(fixtures.card()), ensure_ascii=False)}", None)
+        with mock.patch.object(llm, "call", side_effect=[{"text": "캐시를 골랐습니다."}, good]) as call:
+            out = core.make_script(fixtures.card(), [], [])
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(call.call_args_list[1].args[0], "L10b")
+        self.assertIn("짧음", call.call_args_list[1].args[2])
+        self.assertEqual(out["notes"], [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
