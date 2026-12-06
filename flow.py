@@ -14,12 +14,18 @@ class InputError(ValueError):
 
 
 def read_job(url, images):
-    """(공고 분석, 요건, NCS 연결). 캡처가 있으면 캡처를, 없으면 링크를 읽는다."""
+    """(공고 분석, 요건, NCS 연결). 캡처가 있으면 캡처를, 없으면 링크를 읽는다.
+
+    url 칸에는 휴대폰에서 공유한 '공고 제목 + 링크' 글을 그대로 붙여 넣어도 된다.
+    """
     body = ""
     if not images:
-        if not jobkorea.posting_id(url):
-            raise InputError("잡코리아 공고 링크(GI_Read/번호)만 읽을 수 있어요. 공고 화면을 캡처해 올려 주세요.")
-        body, images = jobkorea.fetch(url)
+        link, title = jobkorea.split_paste(url)
+        if not link:
+            raise InputError("http로 시작하는 링크를 찾지 못했어요. 잡코리아 공고 링크를 붙여 넣거나 공고 화면을 캡처해 올려 주세요.")
+        if not jobkorea.posting_id(link):
+            raise InputError("잡코리아 공고 링크만 읽을 수 있어요. 공고 화면을 캡처해 올려 주세요.")
+        body, images = jobkorea.fetch(link, title)
         if len(body) < 200 and not images:
             raise InputError("링크에서 공고 본문을 읽지 못했어요. 공고 화면을 캡처해 올려 주세요.")
     job = core.extract_job(body, images)

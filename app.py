@@ -21,6 +21,7 @@ import core  # noqa: E402
 import db  # noqa: E402
 import flow  # noqa: E402
 import interview  # noqa: E402
+import jobkorea  # noqa: E402
 import llm  # noqa: E402
 import ncs  # noqa: E402
 import portfolio_doc  # noqa: E402
@@ -144,7 +145,15 @@ if step == INPUT:
     left, right = st.columns(2, gap="large")
     with left:
         st.subheader("지원할 공고")
-        url = st.text_input("잡코리아 공고 링크", placeholder="https://www.jobkorea.co.kr/Recruit/GI_Read/...", key="job_url")
+        url = st.text_input("잡코리아 공고 링크", placeholder="링크를 붙여 넣어요. 휴대폰에서 공유한 문구(제목 + 링크)도 그대로 괜찮아요", key="job_url")
+        if url.strip():
+            link, title = jobkorea.split_paste(url)
+            if not link:
+                st.caption("http로 시작하는 링크를 찾지 못했어요.")
+            elif not jobkorea.posting_id(link):
+                st.caption("잡코리아 공고 링크가 아니에요. 공고 화면을 캡처해 올려 주세요.")
+            else:
+                st.caption("공고 링크를 찾았어요." + (f" 제목: {title}" if title else ""))
         files = st.file_uploader("또는 공고 캡처 (여러 장 가능)", type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
         st.caption("캡처를 올리면 링크보다 캡처를 먼저 읽어요. 링크를 못 읽으면 캡처를 올려 주세요.")
     with right:
