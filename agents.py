@@ -251,3 +251,67 @@ def handoff(card, question):
 #### 확인하지 못한 것
 - 
 ```"""
+
+
+# ---------- 예상 면접 (포트폴리오 기준) ----------
+SPOKEN = """실제 면접장에서 마주 보고 말로 묻듯 구어체 존댓말로 묻는다(예: "~하셨어요?", "~였나요?", "~말씀해 주실 수 있을까요?").
+질문은 하나만, 한두 문장. 글로 쓴 문서 말투, 목록, 괄호 설명을 쓰지 않는다.
+포트폴리오에 없는 일을 했다고 전제하지 않는다. 필요하면 그런 일이 있었는지부터 묻는다. 이미 물은 것은 다시 묻지 않는다."""
+
+
+def portfolio_text(pf):
+    """면접관이 읽을 포트폴리오. 화면에 보이는 문서와 같은 내용이다."""
+    blocks = [{k: b[k] for k in ("title", "causes", "process", "results")} for b in pf.get("blocks", [])]
+    return json.dumps({"project": pf.get("project", ""), "proficiency": pf.get("proficiency", []), "sections": blocks},
+                      ensure_ascii=False)
+
+
+def _mock_history(turns):
+    return json.dumps([{"누가": AGENTS[t["agent"]]["name"], "질문": t["question"], "답": t.get("answer", "")}
+                       for t in turns], ensure_ascii=False)
+
+
+def mock_question(key, pf, reqs, decomposition, turns, follow_up=False):
+    """예상 면접 질문 하나. follow_up이면 같은 사람이 직전 답을 더 구체적으로 묻는다."""
+    a = AGENTS[key]
+    if follow_up:
+        task = "직전 질문에 대한 답이 네 관점에서 부족했다. 그 답에서 빠진 것을 더 구체적으로 이어 묻는다."
+    else:
+        task = ("네 관점에서 궁금한 것을 포트폴리오와 지금까지의 답에서 찾아 묻는다. "
+                "공고가 듣고 싶어 하는 관점을 먼저 본다. 섹션 하나에만 갇히지 말고 필요하면 여러 섹션을 이어 묻는다.")
+    if key == "people":
+        task += f" 이번에 물을 장면: {SCENES[sum(t['agent'] == 'people' for t in turns) % len(SCENES)]}"
+    system = f"""너의 일: 너는 '{a['name']}' 관점의 면접관이다. 알고 싶은 것: {a['wants']}.
+{a['rule']}
+{task}
+{SPOKEN}
+{PLAIN}"""
+    user = (f"[공고 요건]\n{requirement_lines(reqs, decomposition)}\n[지원자의 포트폴리오] {portfolio_text(pf)}\n"
+            f"[지금까지 면접] {_mock_history(turns)}")
+    return llm.call(f"L11_{key}", system, user, schemas.MockQuestion)["question"]
+
+
+def mock_judge(key, question, answer, pf):
+    """같은 면접관이 이어서 더 물을 만큼 답이 부족한가. 묻는 횟수는 interview.next_asker가 정한다."""
+    a = AGENTS[key]
+    system = f"""너의 일: 너는 '{a['name']}' 관점의 면접관이다. 알고 싶은 것: {a['wants']}.
+방금 들은 답이 네 관점에서 부족해 더 구체적으로 물어야 하는지만 정한다. 답이 옳은지 채점하지 않는다.
+insufficient=true: 질문의 핵심(이유, 장면, 크기 등)이 빠졌거나 막연하다. reason은 무엇이 빠졌는지 한 줄."""
+    user = f"[포트폴리오] {portfolio_text(pf)}\n[질문] {question}\n[답] {answer}"
+    return llm.call(f"L12_{key}", system, user, schemas.MockJudge)
+
+
+def mock_feedback(turns, pf, reqs, decomposition):
+    """면접이 끝난 뒤 질문마다 질문 의도와 답변 보완점. 답한 차례만 받는다."""
+    if not turns:
+        return []
+    system = f"""너의 일: 예상 면접의 질문마다 두 가지를 쓴다. 차례 수와 순서를 그대로 지킨다.
+- intent: 이 면접관이 이 질문으로 알고 싶었던 것. 공고가 듣고 싶어 하는 관점과 이어서 한두 문장.
+- improve: 답변에 더하면 좋은 것. 포트폴리오와 답에 있는 사실로 말할 수 있는 것을 먼저 짚고, 없는 사실은 지어내지 말고 "~를 떠올려 말해 보세요"처럼 쓴다. 한두 문장.
+평가 점수나 합격·불합격 같은 말을 쓰지 않는다. 사용자에게 하는 말은 해요체로 쓴다.
+{PLAIN}"""
+    user = (f"[공고 요건]\n{requirement_lines(reqs, decomposition)}\n[포트폴리오] {portfolio_text(pf)}\n"
+            f"[면접 차례] {_mock_history(turns)}")
+    items = llm.call("L13", system, user, schemas.MockFeedback, model=llm.LARGE)["items"]
+    blank = {"intent": "", "improve": ""}
+    return [items[i] if i < len(items) else blank for i in range(len(turns))]  # 개수가 다르면 코드가 맞춘다.

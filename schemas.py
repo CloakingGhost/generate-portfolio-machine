@@ -136,3 +136,20 @@ class Proficiency(BaseModel):  # L8p
 class Script(BaseModel):  # L10: 두괄식 면접용 1분 대본. 핵심 키워드는 **볼드**
     text: str
 
+
+class MockQuestion(BaseModel):  # L11: 예상 면접 질문 하나 (구어체)
+    question: str
+
+
+class MockJudge(BaseModel):  # L12: 같은 면접관이 더 파고들지
+    insufficient: bool
+    reason: str
+
+
+class MockReview(BaseModel):
+    intent: str   # 이 질문으로 알고 싶었던 것
+    improve: str  # 답변에 더하면 좋은 것
+
+
+class MockFeedback(BaseModel):  # L13: 면접이 끝난 뒤 질문마다
+    items: list[MockReview]
