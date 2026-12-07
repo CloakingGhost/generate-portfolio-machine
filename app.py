@@ -19,6 +19,7 @@ os.environ.update(SECRETS)
 import agents  # noqa: E402
 import core  # noqa: E402
 import db  # noqa: E402
+import devview  # noqa: E402
 import flow  # noqa: E402
 import interview  # noqa: E402
 import jobkorea  # noqa: E402
@@ -132,6 +133,9 @@ with st.sidebar:
     step = st.radio("단계", STEPS, key="step")
     st.caption(f"모델: {llm.LARGE}" + (" · 가짜 응답" if os.getenv("FAKE_LLM") == "on" else ""))
     st.caption(f"누적 예상 비용 ${llm.total_cost():.4f}")
+    # 개발용. DEV_TOOLS=on이거나 주소에 ?dev=1이 있을 때만 보인다. 사용자 상태(DB)에는 저장하지 않는다.
+    dev_view = devview.enabled(os.getenv("DEV_TOOLS"), st.query_params.get("dev")) and \
+        st.toggle("개발자 보기: 판단 근거", key="dev_view", value=False)
 
 
 def next_button(target, label=None):
@@ -316,6 +320,55 @@ def card_tile(c):
             card_details(c)
 
 
+def table(rows, empty):
+    if rows:
+        st.dataframe(rows, hide_index=True)
+    else:
+        st.caption(empty)
+
+
+def dev_panel():
+    """개발자 보기: 저장된 판단 근거만 보여 준다. 새로 계산하지 않는다."""
+    with st.container(border=True):
+        st.subheader("개발자 보기: 판단 근거")
+        st.caption(f"저장된 값만 보여 줘요. 없는 값은 '{devview.MISSING}'으로 나와요.")
+        st.markdown("**공고 요건별 NCS 연결**")
+        for v in devview.requirement_views(data["reqs"], data.get("decomposition")):
+            with st.expander(f"{v['id']} · {v['type']} · {v['text']}"):
+                if v["skipped"]:
+                    st.caption(v["note"])
+                    continue
+                st.markdown(f"- 풀어쓴 행동: {v['actions']}\n- 핵심 기술 이름: {v['core_terms']}\n"
+                            f"- 면접 관점: {v['angles']}\n- 연결 등급: {v['grade']}")
+                st.markdown("**연결한 NCS 항목**")
+                table(v["links"], "연결한 항목이 없어요." if v["links_saved"] else devview.MISSING)
+                if t := v["trace"]:
+                    st.markdown("**판정 과정**")
+                    st.caption(f"{t['summary']}  \n1단계 요소: {t['element_ids']}  \n찾아본 낱말: {t['keywords']}")
+                    table(t["kept"], "남긴 항목이 없어요.")
+                else:
+                    st.caption(f"판정 과정: {devview.MISSING}")
+                st.markdown("**제외한 항목**")
+                table(v["rejected"], "제외한 항목이 없어요.")
+                st.markdown("**채점 기준**\n" + "\n".join(f"- {x}" for x in v["rubric"]))
+                st.markdown(f"**설명 안 되는 부분**: {v['gap_note']}")
+                st.markdown("**확인할 점**\n" + ("\n".join(f"- {x}" for x in v["flags"]) or "- 없음"))
+        st.markdown("**경험 카드별 채점**")
+        if not cards:
+            st.caption("저장된 카드가 없어요.")
+        for c in sorted(cards, key=core.rank, reverse=True):
+            v = devview.card_view(c, data["reqs"])
+            with st.expander(f"{v['title']} · {v['fit']} · 생각 과정 {v['process']}"):
+                st.markdown(f"- 공고 적합: 최고 {v['top']}점 · 합계 {v['total']}점 · {v['fit']}\n- 생각 과정: {v['process']}")
+                st.markdown("**요건별 점수**")
+                table(v["matches"], "연결된 요건이 없어요.")
+                st.markdown("**확인 필요 (점수에 넣지 않음)**")
+                table(v["checks"], "없어요.")
+                st.markdown("**생각 과정 5항목**")
+                table(v["thinking"], "없어요." if v["thinking_saved"] else devview.MISSING)
+                st.markdown("**점수에서 뺀 AI가 한 일**\n" + ("\n".join(f"- {x}" for x in v["ai_delegated"]) or "- 없음"))
+
+
 if step == CARDS:
     st.header("경험 카드")
     if not data.get("job"):
@@ -331,6 +384,8 @@ if step == CARDS:
             extra = "지원조건이라 채점하지 않아요" if item.get("type") == "지원조건" else \
                 "듣고 싶어 하는 관점: " + (", ".join(item.get("angles", [])) or "-")
             st.markdown(f"- **{r['id']}** {r['text']}  \n  {extra}" + (f" · NCS 연결 {item.get('grade', '없음')}" if SHOW_NCS else ""))
+    if dev_view:
+        dev_panel()
     if not cards:
         st.warning("공고와 이어지는 경험을 찾지 못했어요. 문제와 내가 한 일이 드러나게 경험을 더 적어 다시 분석해 주세요.")
         next_button(INPUT, "입력으로 돌아가기")
