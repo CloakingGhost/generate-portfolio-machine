@@ -174,6 +174,11 @@ def _decompose_one(req):
     kept.sort(key=lambda k: (not k["named"], GRADES[k["grade"]], ncs.ITEMS[k["id"]]["field"] != "수행준거",
                              ncs.ITEMS[k["id"]]["level"]))
     item["links"] = kept[:4]
+    # 개발자 보기용 기록. 연결·채점에는 쓰지 않는다(links는 위 그대로).
+    item["trace"] = {"element_ids": list(cand["element_ids"]), "keywords": list(cand["keywords"]),
+                     "offered": len(offered), "judged": len(seen),
+                     "kept": [{"id": k["id"], "grade": k["grade"], "named": k["named"], "note": k["note"], "cut": n >= 4}
+                              for n, k in enumerate(kept)]}
     item["grade"] = item["links"][0]["grade"] if item["links"] else "없음"
     item["rubric"] = [res["level1"], res["level2"], res["level3"]]
     item["gap_note"] = res["gap_note"]
