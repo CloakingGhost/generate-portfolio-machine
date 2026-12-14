@@ -13,9 +13,14 @@ ON_VALUES = ("on", "1", "true")
 LEVELS = ["없음", "조금", "드러남"]
 
 
-def enabled(env_value, query_value):
-    """환경변수 DEV_TOOLS가 on·1·true이거나 주소에 ?dev=1이 있을 때만 토글을 보여 준다."""
-    return (env_value or "").strip().lower() in ON_VALUES or (query_value or "").strip() == "1"
+def enabled(env_value, query_value, shared=False):
+    """환경변수 DEV_TOOLS가 on·1·true이거나 주소에 ?dev=1이 있을 때만 토글을 보여 준다.
+
+    배포(공유) 모드에서는 누구나 주소를 바꿀 수 있으므로 ?dev=1을 무시하고 환경변수만 본다.
+    """
+    if (env_value or "").strip().lower() in ON_VALUES:
+        return True
+    return not shared and (query_value or "").strip() == "1"
 
 
 def _text(value):

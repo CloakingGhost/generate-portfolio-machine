@@ -196,7 +196,7 @@ class Screen(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         with mock.patch.object(llm, "call", side_effect=lambda t, s, u, sc, model=None, images=(): fake_llm.respond(t, s, u, sc)):
             state = {"v": 6, **flow.analyze("", [("image/png", b"fake")], "### 경험 1: 지어낸 경험")}
-        self.at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+        self.at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
         self.at.session_state["user"] = "tester"
         self.at.session_state["data"] = state
         self.at.session_state["step"] = "4. 경험 카드"

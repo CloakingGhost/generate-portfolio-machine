@@ -29,7 +29,7 @@ import portfolio_doc  # noqa: E402
 from ui import portfolio_view  # noqa: E402
 from ui.copy_button import copy_button  # noqa: E402
 
-st.set_page_config(page_title="신이비 경험 정리", layout="wide")
+st.set_page_config(page_title="Experience Builder", layout="wide")
 
 
 @st.cache_data(max_entries=4, show_spinner="PDF를 만드는 중이에요")
@@ -44,8 +44,8 @@ INPUT, CARDS, SCRIPT, PORTFOLIO, MOCK, RESULT = STEPS
 MAX_QUESTIONS = 5  # 카드 하나에 받는 구체화 질문 수
 SHOW_NCS = os.getenv("SHOW_NCS", "on") == "on"  # 공고 분석의 NCS 연결 표시. 시연에서는 SHOW_NCS=off.
 STATE_VERSION = 6
-# APP_CODE를 정하면 '공유 모드': 초대 코드를 요구하고, 내 경험이 담긴 시연 자료를 숨긴다.
-APP_CODE = os.getenv("APP_CODE", "")
+# Secrets가 있으면(배포) '공유 모드': 내 경험이 담긴 시연 자료와 ?dev=1 개발자 토글을 숨긴다.
+SHARED = bool(SECRETS)
 
 
 def demo_text(name):
@@ -66,12 +66,6 @@ def lines_of(text):
     return [x.strip("-•· ").strip() for x in text.splitlines() if x.strip()]
 
 
-# 배포했는데 초대 코드를 빠뜨리면 누구나 API 키를 쓰게 되므로 열지 않는다.
-if SECRETS and not APP_CODE:
-    st.error("Secrets에 APP_CODE를 설정해야 앱이 열려요.")
-    st.stop()
-
-
 # ---------- 1. 가입 → 2. 로그인 ----------
 def show_signup(value):
     st.session_state.signup = value
@@ -84,24 +78,16 @@ if "user" not in st.session_state:
             "[data-testid='stFormSubmitButton'] button:hover{background:#d1d5db;border-color:#9ca3af;color:#111827}</style>")
     _, middle, _ = st.columns([1, 2, 1])  # 화면 폭의 절반만 쓴다.
     with middle:
-        st.title("회원가입" if signup else "로그인")
-        st.markdown(":red[프로토타입이라 회원정보 보안이 되지 않아요. 실제로 쓰는 비밀번호는 넣지 마세요.]")
-        if APP_CODE:
-            st.info("팀 시험용이에요. 입력한 내용은 앱 서버에 저장되고 AI(OpenAI)로 보내져요. 개인정보, 키, 실제 비밀번호는 넣지 마세요. "
-                    "서버가 다시 시작되면 계정과 카드가 지워질 수 있어요.")
+        st.title("회원가입" if signup else "Experience Builder")
         if note := st.session_state.pop("login_note", None):
             st.success(note)
         with st.form("signup_form" if signup else "login_form"):
             uid = st.text_input("아이디")
             pw = st.text_input("비밀번호", type="password")
-            code = st.text_input("초대 코드", type="password") if APP_CODE else ""
             submitted = st.form_submit_button("가입하기" if signup else "로그인")
         st.button("이미 계정이 있어요 · 로그인" if signup else "처음이에요 · 가입하기", type="tertiary",
                   on_click=show_signup, args=(not signup,))
     if submitted and uid and pw:
-        if APP_CODE and code != APP_CODE:
-            st.error("초대 코드가 달라요.")
-            st.stop()
         if signup:
             if not db.signup(uid, pw):
                 st.error("이미 있는 아이디예요.")
@@ -133,8 +119,8 @@ with st.sidebar:
     step = st.radio("단계", STEPS, key="step")
     st.caption(f"모델: {llm.LARGE}" + (" · 가짜 응답" if os.getenv("FAKE_LLM") == "on" else ""))
     st.caption(f"누적 예상 비용 ${llm.total_cost():.4f}")
-    # 개발용. DEV_TOOLS=on이거나 주소에 ?dev=1이 있을 때만 보인다. 사용자 상태(DB)에는 저장하지 않는다.
-    dev_view = devview.enabled(os.getenv("DEV_TOOLS"), st.query_params.get("dev")) and \
+    # 개발용. DEV_TOOLS=on이거나 주소에 ?dev=1이 있을 때만 보인다(배포 모드에서는 DEV_TOOLS만). 사용자 상태(DB)에는 저장하지 않는다.
+    dev_view = devview.enabled(os.getenv("DEV_TOOLS"), st.query_params.get("dev"), SHARED) and \
         st.toggle("개발자 보기: 판단 근거", key="dev_view", value=False)
 
 
@@ -166,7 +152,7 @@ if step == INPUT:
             prompt = PRE_PROMPT.read_text(encoding="utf-8")
             copy_button(prompt, "사전 프롬프트 복사")
             st.code(prompt, language=None, wrap_lines=True, height=240)
-        if not APP_CODE and (demo := demo_text("experience.txt")) and st.button("시연 경험 불러오기"):
+        if not SHARED and (demo := demo_text("experience.txt")) and st.button("시연 경험 불러오기"):
             st.session_state.exp_text = demo
         raw = st.text_area("AI가 정리해 준 경험을 붙여 넣어 주세요", key="exp_text", height=300)
     if data.get("job"):
