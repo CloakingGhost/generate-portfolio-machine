@@ -39,7 +39,7 @@ def pdf_bytes(doc):
 
 DEMO = llm.ROOT / "data" / "demo"  # 개인 경험이 담긴 로컬 전용 시연 자료(커밋하지 않음)
 PRE_PROMPT = llm.ROOT / "data" / "pre_prompt.txt"
-STEPS = ["3. 공고·경험 입력", "4. 경험 카드", "5. 1분 대본", "6. 포트폴리오", "7. 예상 면접", "8. 면접 결과"]
+STEPS = ["1. 공고·경험 입력", "2. 경험 카드", "3. 1분 대본", "4. 포트폴리오", "5. 예상 면접", "6. 면접 결과"]
 INPUT, CARDS, SCRIPT, PORTFOLIO, MOCK, RESULT = STEPS
 MAX_QUESTIONS = 5  # 카드 하나에 받는 구체화 질문 수
 SHOW_NCS = os.getenv("SHOW_NCS", "on") == "on"  # 공고 분석의 NCS 연결 표시. 시연에서는 SHOW_NCS=off.
@@ -66,7 +66,7 @@ def lines_of(text):
     return [x.strip("-•· ").strip() for x in text.splitlines() if x.strip()]
 
 
-# ---------- 1. 가입 → 2. 로그인 ----------
+# ---------- 가입 → 로그인 ----------
 def show_signup(value):
     st.session_state.signup = value
 
@@ -128,7 +128,7 @@ def next_button(target, label=None):
     st.button(label or f"다음: {target[3:]}", type="primary", on_click=go, args=(target,))
 
 
-# ---------- 3. 공고와 경험을 한 화면에서 ----------
+# ---------- 1. 공고와 경험을 한 화면에서 ----------
 if step == INPUT:
     st.header("공고와 내 경험을 함께 넣어 주세요")
     st.caption("공고 분석과 경험 고르기를 한 번에 해요. 공고와 이어지는 경험만 카드로 만들어요.")
@@ -173,7 +173,7 @@ if step == INPUT:
         st.rerun()
 
 
-# ---------- 4. 경험 카드 (완성 / 미완성) + 구체화 질문 모달 ----------
+# ---------- 2. 경험 카드 (완성 / 미완성) + 구체화 질문 모달 ----------
 def card_details(c):
     """점수 근거와 직접 고치기. 카드 하나의 자세한 내용."""
     req_text = {r["id"]: r["text"] for r in data["reqs"]}
@@ -358,7 +358,7 @@ def dev_panel():
 if step == CARDS:
     st.header("경험 카드")
     if not data.get("job"):
-        st.info("먼저 3. 공고·경험 입력을 끝내 주세요.")
+        st.info("먼저 1. 공고·경험 입력을 끝내 주세요.")
         next_button(INPUT, "입력하러 가기")
         st.stop()
     job = data["job"]
@@ -395,7 +395,7 @@ if step == CARDS:
         refine(rid)
 
 
-# ---------- 5. 두괄식 면접용 1분 대본 ----------
+# ---------- 3. 두괄식 면접용 1분 대본 ----------
 TIP_CSS = """<style>
 .tip{position:relative;display:inline-block;cursor:help;color:#6b7280;font-size:1.05rem;margin-left:.35rem}
 .tip .tiptext{visibility:hidden;opacity:0;transition:opacity .15s;position:absolute;left:1.4rem;top:-.2rem;z-index:10;
@@ -438,7 +438,7 @@ if step == SCRIPT:
     next_button(PORTFOLIO)
 
 
-# ---------- 6. 카드 3장 → 포트폴리오 ----------
+# ---------- 4. 카드 3장 → 포트폴리오 ----------
 if step == PORTFOLIO:
     st.header("포트폴리오")
     if not cards:
@@ -538,7 +538,7 @@ if step == PORTFOLIO:
         next_button(MOCK)
 
 
-# ---------- 7. 예상 면접: 면접관 두 명, 지금 질문만 ----------
+# ---------- 5. 예상 면접: 면접관 두 명, 지금 질문만 ----------
 STAGE_CSS = """<style>
 .seat{display:flex;flex-direction:column;align-items:center;border:2px solid #111827;border-radius:14px;padding:18px 14px 14px;
  min-height:330px;background:#fafafa}
@@ -575,7 +575,7 @@ def ask_next(mock, follow_up=False):
 if step == MOCK:
     st.header("예상 면접")
     if not data.get("portfolio"):
-        st.info("먼저 6. 포트폴리오를 만들어 주세요. 면접관은 만든 포트폴리오와 공고를 보고 물어요.")
+        st.info("먼저 4. 포트폴리오를 만들어 주세요. 면접관은 만든 포트폴리오와 공고를 보고 물어요.")
         next_button(PORTFOLIO, "포트폴리오 만들러 가기")
         st.stop()
     mock = data.get("mock")
@@ -625,7 +625,7 @@ if step == MOCK:
         st.rerun()
 
 
-# ---------- 8. 면접 결과: 질문마다 의도와 보완점 ----------
+# ---------- 6. 면접 결과: 질문마다 의도와 보완점 ----------
 if step == RESULT:
     st.header("면접 결과")
     mock = data.get("mock")
