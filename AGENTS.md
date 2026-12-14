@@ -54,6 +54,7 @@ git config core.hooksPath .githooks
 - 화면: `http://localhost:8501`
 - 8501이 사용 중이면 `--server.port 8502`.
 - 종료: 실행한 프로세스를 멈춘다(터미널이면 Ctrl+C).
+- 키 없이 화면 흐름만 볼 때: 환경변수 `FAKE_LLM=on`을 주고 실행한다. AI 대신 지어낸 응답(`fake_llm.py`)이 나오고 비용이 없다. 공고는 아무 캡처 이미지나 올리면 된다.
 
 ## 자주 나는 문제
 

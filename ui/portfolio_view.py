@@ -1,34 +1,39 @@
-"""포트폴리오 덩어리 화면. 당일 디자이너가 맡을 자리이며, 약속은 show_block(block) 하나다."""
-import html
-
+"""포트폴리오 화면. 전체 폭 세로 배치, 소제목은 검은색. 문서 모양은 portfolio_doc(PDF·마크다운)과 같다."""
 import streamlit as st
 
-MERMAID = """<pre class="mermaid">{code}</pre>
-<script type="module">
-import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
-mermaid.initialize({{ startOnLoad: true, securityLevel: "strict" }});
-</script>"""
+from portfolio_doc import ARCH_LABEL, SUBTITLES
+
+DRAW_GUIDE = ("아키텍처 그림은 엑스칼리드로우, PPT, 그림판처럼 쓸 수 있는 도구로 **직접 그려 넣어 주세요**. "
+              "직접 그린 그림이 AI가 만든 그림보다 진정성 있게 보입니다. 올린 그림만 PDF에 들어갑니다.")
 
 
-def show_mermaid(code, height=260):
-    # LLM이 만든 문자열이라 반드시 escape해서 넣는다. mermaid는 글자 내용만 읽는다.
-    st.iframe(MERMAID.format(code=html.escape(code)), height=height)
+def show_proficiency(items):
+    if items:
+        st.markdown("### Proficiency\n" + "\n".join(f"- {t}" for t in items))
 
 
-def show_block(block):
-    with st.container(border=True):
-        st.subheader(block["title"])
-        show_mermaid(block["visual"]["code"])
-        for col, (label, key) in zip(st.columns(3), [("원인", "causes"), ("과정", "process"), ("결과", "results")]):
-            col.markdown(f"**{label}**")
-            for item in block[key]:
-                col.markdown(f"- {item}")
+def show_block(block, n):
+    st.markdown(f"#### {n}. {block['title']}")
+    body = []
+    for label, key, marker in SUBTITLES:
+        items = block.get(key) or []
+        if not items:
+            continue
+        body.append(f"- **{label}**")
+        body += [f"    {i}. {t}" if marker == "num" else f"    - {t}" for i, t in enumerate(items, 1)]
+    st.markdown("\n".join(body))
 
 
-def to_markdown(blocks):
-    out = []
-    for b in blocks:
-        out.append(f"## {b['title']}\n\n```mermaid\n{b['visual']['code']}\n```\n")
-        for label, key in [("원인", "causes"), ("과정", "process"), ("결과", "results")]:
-            out.append(f"### {label}\n" + "\n".join(f"- {x}" for x in b[key]) + "\n")
-    return "\n".join(out)
+def show_hints(lines):
+    """그릴 때 참고할 구성 요소와 데이터 흐름. 없으면 아무것도 보이지 않는다."""
+    if lines:
+        st.caption("그릴 때 참고할 구성 요소와 데이터 흐름  \n" + "  \n".join(f"· {x}" for x in lines))
+
+
+def show_notes(notes):
+    """보완할 점. 화면에만 보이고 문서에는 들어가지 않는다."""
+    if notes:
+        st.warning("**보완할 점** (문서에는 들어가지 않습니다)\n" + "\n".join(f"- {x}" for x in notes))
+
+
+__all__ = ["ARCH_LABEL", "DRAW_GUIDE", "show_block", "show_hints", "show_notes", "show_proficiency"]

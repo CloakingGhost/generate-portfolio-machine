@@ -51,8 +51,7 @@ git config core.hooksPath .githooks
 | 이름 | 뜻 |
 | --- | --- |
 | OPENAI_API_KEY | 필수 |
-| APP_CODE | 초대 코드. 배포할 때 필수 |
-| BUDGET_USD | AI 비용 한도(서버가 다시 시작되면 0부터) |
+| BUDGET_USD | AI 비용 한도(서버가 다시 시작되면 0부터). 외부에 공개할 때는 이 값이 AI 비용 한도입니다 |
 | MODEL_LARGE, MODEL_SMALL | 기본 gpt-6-luna |
 | SHOW_NCS | off면 NCS 분석 화면 숨김 |
 

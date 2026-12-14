@@ -5,3 +5,5 @@ pydantic==2.14.4
 python-dotenv==1.2.4
 requests==2.34.2
 beautifulsoup4==4.15.0
+fpdf2==2.9.0
+pillow==13.0.0
