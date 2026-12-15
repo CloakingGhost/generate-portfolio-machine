@@ -199,7 +199,7 @@ class Screen(unittest.TestCase):
         self.at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
         self.at.session_state["user"] = "tester"
         self.at.session_state["data"] = state
-        self.at.session_state["step"] = "4. 경험 카드"
+        self.at.session_state["step"] = "2. 경험 카드"
 
     def panel_shown(self):
         return any("개발자 보기: 판단 근거" in s.value for s in self.at.subheader)
@@ -208,6 +208,8 @@ class Screen(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DEV_TOOLS": ""}):
             self.at.run()
         self.assertFalse(self.at.exception)
+        self.assertEqual([o[:2] for o in self.at.radio(key="step").options], ["1.", "2.", "3.", "4.", "5.", "6."])
+        self.assertEqual(self.at.radio(key="step").value, "2. 경험 카드")
         self.assertEqual(len(self.at.toggle), 0)
         self.assertFalse(self.panel_shown())
 
