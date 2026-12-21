@@ -1,5 +1,7 @@
 # 경험 정리 (신이비)
 
+- 페이지 : https://generate-portfolio-machine-kbbgkmrf839jfgymzwg65c.streamlit.app/
+
 채용 공고의 필수요건을 NCS(인공지능서비스구현, 생성형AI엔지니어링)와 연결하고, 내 경험을 네 관점(기획자, 선배 개발자, 수치 담당, 인사·대표)의 질문으로 구체화해 포트폴리오로 만드는 Streamlit 앱입니다.
 평가는 기술의 난이도가 아니라 어떤 생각으로 했는지를 봅니다.
 
